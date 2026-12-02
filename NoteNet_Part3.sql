@@ -38,9 +38,13 @@
 --     already has a table with one of these names and different columns,
 --     rename one of them before running.
 --   * app_user has birthday and role_id; role has a row named 'child'.
---   * notification.actor_user_id may be NOT NULL in your real schema. An
---     anonymous LoveNote needs it to be NULL. If the insert fails, the
---     LoveNote is still sent and only the notification is skipped.
+--   * LoveNotes are SILENT by default: the heart just appears on the
+--     Desk, with no bell notification (setting 'lovenote_notifies').
+--     To add a bell notification as well:
+--       UPDATE notenet_setting SET setting_value = 'true'
+--       WHERE setting_key = 'lovenote_notifies';
+--     notification.actor_user_id is NULL for an anonymous LoveNote, which
+--     your schema allows.
 --
 -- DESIGN NOTES
 --   * Posting into a community does NOT require membership. The point of
@@ -152,7 +156,8 @@ INSERT INTO notenet_setting(setting_key, setting_value) VALUES
     ('thetalk_min_member_days',    '7'),
     ('post_move_minutes',          '15'),
     ('chat_rate_limit_per_minute', '15'),
-    ('translation_daily_limit',    '2500')
+    ('translation_daily_limit',    '2500'),
+    ('lovenote_notifies',          'false')
 ON CONFLICT (setting_key) DO NOTHING;
 
 -- The "algorithms".
@@ -3007,12 +3012,15 @@ BEGIN
     VALUES (p_sender_id, p_receiver_id, v_note, v_anon, current_month_start())
     RETURNING lovenote_id INTO v_id;
 
-    BEGIN
-        INSERT INTO notification(recipient_user_id, actor_user_id, notification_type)
-        VALUES (p_receiver_id, CASE WHEN v_anon THEN NULL ELSE p_sender_id END, 'lovenote');
-    EXCEPTION WHEN OTHERS THEN
-        RAISE NOTICE 'LoveNote notification skipped: %', SQLERRM;
-    END;
+    -- Silent by default so the heart feels spontaneous on the Desk.
+    IF notenet_setting_bool('lovenote_notifies', FALSE) THEN
+        BEGIN
+            INSERT INTO notification(recipient_user_id, actor_user_id, notification_type)
+            VALUES (p_receiver_id, CASE WHEN v_anon THEN NULL ELSE p_sender_id END, 'lovenote');
+        EXCEPTION WHEN OTHERS THEN
+            RAISE NOTICE 'LoveNote notification skipped: %', SQLERRM;
+        END;
+    END IF;
     RETURN v_id;
 END;
 $$;

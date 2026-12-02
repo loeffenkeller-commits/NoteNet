@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       load_base_schema:
-        description: "FIRST RUN ONLY: also load social_media_schema.sql (creates the tables). It may erase existing tables, so leave this OFF on every later run."
+        description: "FIRST RUN ONLY: also load social_media_schema.sql (creates the base tables). It fails if the tables already exist, so leave this OFF on every later run."
         type: boolean
         default: false
 
@@ -57,7 +57,7 @@ jobs:
         if: ${{ inputs.load_base_schema }}
         run: |
           if [ ! -f social_media_schema.sql ]; then
-            echo "::error::social_media_schema.sql is not in the repo. Upload it to the main folder first."
+            echo "::error::social_media_schema.sql is not in the repo."
             exit 1
           fi
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f social_media_schema.sql

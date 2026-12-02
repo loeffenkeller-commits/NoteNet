@@ -25,8 +25,8 @@
 --       run_daily_maintenance() for any other scheduler
 --
 -- SCHEMA ASSUMPTIONS
--- The base schema file was not available when this was written. Names
--- below follow what NoteNet.sql already uses:
+-- Checked against social_media_schema.sql. Names below follow it and
+-- what NoteNet.sql already uses:
 --   * follow(follower_id, followed_id), block(blocker_id, blocked_id),
 --     mute(muter_id, muted_id), comment_like(user_id, comment_id)
 --   * notification(recipient_user_id, actor_user_id, post_id, comment_id,
@@ -37,8 +37,10 @@
 --     is_private, ...). register_user() inserts those columns plus the
 --     email / password_hash columns added here. If your app_user table has
 --     OTHER required columns without defaults, add them to register_user().
---   * role has rows named 'admin' and 'child', and at least one other
---     role for ordinary adults (see register_user()).
+--   * role: the base schema allows 'admin', 'guardian', 'standard' and
+--     'child' but inserts none of them. This file inserts any that are
+--     missing. register_user() gives under-18s 'child' and everyone else
+--     'standard'. 'guardian' is only ever set with set_user_role().
 --   * The existing keyword_match table is NOT touched (its columns were
 --     not visible). Keyword filtering uses new tables named
 --     moderation_keyword and moderation_keyword_match.
@@ -63,6 +65,16 @@
 -- ============================================================
 
 BEGIN;
+
+-- ============================================================
+-- Roles. The base schema allows exactly four role names but does not
+-- insert them, and nothing works (register_user, is_admin) without them.
+-- Existing rows are left alone.
+-- ============================================================
+INSERT INTO role(name)
+SELECT v.name
+FROM (VALUES ('standard'), ('child'), ('guardian'), ('admin')) AS v(name)
+WHERE NOT EXISTS (SELECT 1 FROM role r WHERE r.name = v.name);
 
 -- ============================================================
 -- 0. Helper used while this script runs: widens a CHECK constraint
@@ -1097,7 +1109,8 @@ BEGIN
         SELECT r.role_id, r.name INTO v_role_id, v_role_name
         FROM role r
         WHERE r.name NOT IN ('admin', 'child')
-        ORDER BY (r.name = 'user') DESC,
+        ORDER BY (r.name = 'standard') DESC,
+                 (r.name = 'user') DESC,
                  (r.name IN ('adult', 'member', 'regular')) DESC,
                  r.role_id
         LIMIT 1;

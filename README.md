@@ -8,9 +8,9 @@ MonoQuestion, TheTalk votes, LoveNotes and a messy-desk interface.
 | File | What it is |
 | --- | --- |
 | `NoteNet.sql` | The original stored procedures (Deliverable #3). |
-| `NoteNet_Part2.sql` | Mentions, Sticky Notes, moderation, reports, admin tools. |
+| `NoteNet_Part2.sql` | Roles seed, registration, mentions, Sticky Notes, moderation, reports, admin tools. |
 | `NoteNet_Part3.sql` | Communities, lenses, name colors, chat rooms, MonoQuestion / Monoplace, TheTalk, LoveNote, desk settings, translation cache. |
-| `social_media_schema.sql` | The base tables. Add this file to the main folder before the first deploy. |
+| `social_media_schema.sql` | The base tables (your ERD). Run once, in an empty database. |
 | `.github/workflows/deploy-database.yml` | Loads the SQL files into your hosted database from the Actions tab. |
 
 Run order: `social_media_schema.sql`, then `NoteNet.sql`, `NoteNet_Part2.sql`, `NoteNet_Part3.sql`.
