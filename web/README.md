@@ -3,7 +3,7 @@
 A front end that runs on its own with fake data, so the screens can be judged before the database is wired in.
 Open `index.html` in any browser. Nothing else is needed.
 
-## The four tabs
+## The tabs
 
 | Tab | World | Holds |
 | --- | --- | --- |
