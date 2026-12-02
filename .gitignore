@@ -1,0 +1,10 @@
+# Secrets and local settings: never commit these
+.env
+.env.*
+.dev.vars
+*.pem
+
+# Build output
+node_modules/
+.wrangler/
+dist/
