@@ -1,0 +1,78 @@
+name: Deploy database
+
+# Runs the NoteNet SQL files against your hosted Postgres, from GitHub's own
+# servers. Nothing to install on your computer (no pgAdmin, no psql).
+#
+# One-time setup:
+#   1. Settings > Secrets and variables > Actions > New repository secret
+#   2. Name: DATABASE_URL    Value: the connection string from your database
+#      host (use the DIRECT connection, not the "pooled" one).
+#
+# To run: Actions tab > "Deploy database" > Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      load_base_schema:
+        description: "FIRST RUN ONLY: also load social_media_schema.sql (creates the tables). It may erase existing tables, so leave this OFF on every later run."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-database
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Get the files
+        uses: actions/checkout@v4
+
+      - name: Check the DATABASE_URL secret exists
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add a repository secret named DATABASE_URL (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Make sure psql is available
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          psql --version
+
+      - name: Test the connection
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "select 'connected to ' || current_database()"
+
+      - name: Load the base tables (first run only)
+        if: ${{ inputs.load_base_schema }}
+        run: |
+          if [ ! -f social_media_schema.sql ]; then
+            echo "::error::social_media_schema.sql is not in the repo. Upload it to the main folder first."
+            exit 1
+          fi
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f social_media_schema.sql
+
+      - name: Load NoteNet, Part 2 and Part 3
+        run: |
+          for f in NoteNet.sql NoteNet_Part2.sql NoteNet_Part3.sql; do
+            echo "Running $f"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Show what was installed
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            select 'functions: ' || count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+            union all select 'communities: ' || count(*) from community
+            union all select 'lenses: ' || count(*) from lens
+            union all select 'chat rooms: ' || count(*) from chat_room"
