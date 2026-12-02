@@ -38,6 +38,8 @@
 --     already has a table with one of these names and different columns,
 --     rename one of them before running.
 --   * app_user has birthday and role_id; role has a row named 'child'.
+--   * Desk / relationship / language settings are columns added to YOUR
+--     user_settings table (its language column is the reading language).
 --   * LoveNotes are SILENT by default: the heart just appears on the
 --     Desk, with no bell notification (setting 'lovenote_notifies').
 --     To add a bell notification as well:
@@ -253,21 +255,22 @@ ALTER TABLE post ADD COLUMN IF NOT EXISTS community_id BIGINT REFERENCES communi
 CREATE INDEX IF NOT EXISTS idx_post_community_created
     ON post (community_id, created_at DESC) WHERE community_id IS NOT NULL;
 
--- One row per user: desk, language and "what I used last" settings.
-CREATE TABLE IF NOT EXISTS user_setting (
-    user_id BIGINT PRIMARY KEY REFERENCES app_user(user_id) ON DELETE CASCADE,
-    relationship_status VARCHAR(10) NOT NULL DEFAULT 'none'
+-- Desk, relationship and "what I used last" settings. These live in YOUR
+-- user_settings table: the columns below are added to it, and its existing
+-- language column is the language the person reads in. A row is created the
+-- first time one of these settings is saved.
+ALTER TABLE user_settings
+    ADD COLUMN IF NOT EXISTS relationship_status VARCHAR(10) NOT NULL DEFAULT 'none'
         CHECK (relationship_status IN ('none','dating','married')),
-    relationship_changed_at TIMESTAMPTZ,
-    ui_mode VARCHAR(16) NOT NULL DEFAULT 'standard_desk'
+    ADD COLUMN IF NOT EXISTS relationship_changed_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS ui_mode VARCHAR(16) NOT NULL DEFAULT 'standard_desk'
         CHECK (ui_mode IN ('custom_desk','standard_desk','custom_plain','standard_plain')),
-    read_language VARCHAR(10) NOT NULL DEFAULT 'en',
-    last_community_id BIGINT REFERENCES community(community_id) ON DELETE SET NULL,
-    last_lens_ids BIGINT[] NOT NULL DEFAULT '{}',
-    desk_layout JSONB NOT NULL DEFAULT '{}'::jsonb
+    ADD COLUMN IF NOT EXISTS last_community_id BIGINT
+        REFERENCES community(community_id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS last_lens_ids BIGINT[] NOT NULL DEFAULT '{}',
+    ADD COLUMN IF NOT EXISTS desk_layout JSONB NOT NULL DEFAULT '{}'::jsonb
         CHECK (octet_length(desk_layout::text) <= 65536),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
 -- The communities a user chose to scroll together.
 CREATE TABLE IF NOT EXISTS user_feed_community (
@@ -1425,7 +1428,7 @@ BEGIN
     IF p_limit < 1 OR p_limit > 200 THEN
         RAISE EXCEPTION 'Invalid pagination values';
     END IF;
-    SELECT s.last_lens_ids INTO v_last FROM user_setting s WHERE s.user_id = p_user_id;
+    SELECT s.last_lens_ids INTO v_last FROM user_settings s WHERE s.user_id = p_user_id;
     v_last := COALESCE(v_last, ARRAY[]::BIGINT[]);
 
     RETURN QUERY
@@ -1492,7 +1495,7 @@ BEGIN
            COALESCE((SELECT array_agg(l.name::TEXT ORDER BY l.name) FROM lens l
                      WHERE l.lens_id = ANY(s.last_lens_ids) AND l.status = 'active'),
                     ARRAY[]::TEXT[])
-    FROM user_setting s
+    FROM user_settings s
     LEFT JOIN community c ON c.community_id = s.last_community_id
     WHERE s.user_id = p_user_id;
     IF NOT FOUND THEN
@@ -1561,7 +1564,7 @@ BEGIN
     END IF;
     v_count := notenet_set_post_lenses(p_post_id, p_lens_ids);
     IF v_owner = p_user_id THEN
-        INSERT INTO user_setting(user_id, last_lens_ids)
+        INSERT INTO user_settings(user_id, last_lens_ids)
         VALUES (p_user_id, COALESCE(p_lens_ids, ARRAY[]::BIGINT[]))
         ON CONFLICT (user_id) DO UPDATE
             SET last_lens_ids = EXCLUDED.last_lens_ids, updated_at = CURRENT_TIMESTAMP;
@@ -1624,7 +1627,7 @@ BEGIN
         RAISE EXCEPTION 'User does not exist or is not allowed to post';
     END IF;
     IF v_comm IS NULL THEN
-        SELECT s.last_community_id INTO v_comm FROM user_setting s WHERE s.user_id = p_user_id;
+        SELECT s.last_community_id INTO v_comm FROM user_settings s WHERE s.user_id = p_user_id;
     END IF;
     IF v_comm IS NULL THEN
         RAISE EXCEPTION 'Choose a community for this post';
@@ -1635,7 +1638,7 @@ BEGIN
     END IF;
     IF v_lenses IS NULL THEN
         SELECT COALESCE(array_agg(l.lens_id), ARRAY[]::BIGINT[]) INTO v_lenses
-        FROM user_setting s
+        FROM user_settings s
         JOIN lens l ON l.lens_id = ANY(s.last_lens_ids) AND l.status = 'active'
         WHERE s.user_id = p_user_id;
         v_lenses := COALESCE(v_lenses, ARRAY[]::BIGINT[]);
@@ -1648,7 +1651,7 @@ BEGIN
     UPDATE post SET community_id = v_comm WHERE post.post_id = v_post_id;
     PERFORM notenet_set_post_lenses(v_post_id, v_lenses);
 
-    INSERT INTO user_setting(user_id, last_community_id, last_lens_ids)
+    INSERT INTO user_settings(user_id, last_community_id, last_lens_ids)
     VALUES (p_user_id, v_comm, v_lenses)
     ON CONFLICT (user_id) DO UPDATE
         SET last_community_id = EXCLUDED.last_community_id,
@@ -2105,10 +2108,11 @@ $$;
 -- 11. Desk settings, relationship lock, close friends
 -- ============================================================
 
+DROP FUNCTION IF EXISTS get_user_settings(BIGINT);
 CREATE OR REPLACE FUNCTION get_user_settings(p_user_id BIGINT)
 RETURNS TABLE(
     user_id BIGINT, relationship_status VARCHAR, relationship_changed_at TIMESTAMPTZ,
-    ui_mode VARCHAR, read_language VARCHAR, last_community_id BIGINT,
+    ui_mode VARCHAR, language VARCHAR, last_community_id BIGINT,
     last_lens_ids BIGINT[], desk_layout JSONB, feed_community_ids BIGINT[]
 )
 LANGUAGE plpgsql
@@ -2121,7 +2125,7 @@ BEGIN
            COALESCE(s.relationship_status, 'none')::VARCHAR,
            s.relationship_changed_at,
            COALESCE(s.ui_mode, 'standard_desk')::VARCHAR,
-           COALESCE(s.read_language, 'en')::VARCHAR,
+           COALESCE(s.language, 'en')::VARCHAR,
            s.last_community_id,
            COALESCE(s.last_lens_ids, ARRAY[]::BIGINT[]),
            COALESCE(s.desk_layout, '{}'::JSONB),
@@ -2129,7 +2133,7 @@ BEGIN
                      FROM user_feed_community f WHERE f.user_id = u.user_id),
                     ARRAY[]::BIGINT[])
     FROM app_user u
-    LEFT JOIN user_setting s ON s.user_id = u.user_id
+    LEFT JOIN user_settings s ON s.user_id = u.user_id
     WHERE u.user_id = p_user_id;
 END;
 $$;
@@ -2137,17 +2141,18 @@ $$;
 -- NULL leaves a setting unchanged. ui_mode is one of custom_desk,
 -- standard_desk, custom_plain, standard_plain. desk_layout is any JSON
 -- object up to 64 KB (where the notes sit, which panels are open...).
+DROP FUNCTION IF EXISTS update_user_settings(BIGINT, TEXT, TEXT, JSONB);
 CREATE OR REPLACE FUNCTION update_user_settings(
     p_user_id BIGINT,
     p_ui_mode TEXT DEFAULT NULL,
-    p_read_language TEXT DEFAULT NULL,
+    p_language TEXT DEFAULT NULL,
     p_desk_layout JSONB DEFAULT NULL
 )
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_lang TEXT := lower(trim(p_read_language));
+    v_lang TEXT := lower(trim(p_language));
 BEGIN
     IF NOT is_active_user(p_user_id) THEN
         RAISE EXCEPTION 'User does not exist or is not allowed to do this';
@@ -2166,10 +2171,10 @@ BEGIN
         RAISE EXCEPTION 'The desk layout is too large (64 KB maximum)';
     END IF;
 
-    INSERT INTO user_setting(user_id) VALUES (p_user_id) ON CONFLICT DO NOTHING;
-    UPDATE user_setting
+    INSERT INTO user_settings(user_id) VALUES (p_user_id) ON CONFLICT DO NOTHING;
+    UPDATE user_settings
     SET ui_mode = COALESCE(p_ui_mode, ui_mode),
-        read_language = COALESCE(v_lang, read_language),
+        language = COALESCE(v_lang, language),
         desk_layout = COALESCE(p_desk_layout, desk_layout),
         updated_at = CURRENT_TIMESTAMP
     WHERE user_id = p_user_id;
@@ -2193,8 +2198,8 @@ BEGIN
     IF v_status NOT IN ('none', 'dating', 'married') THEN
         RAISE EXCEPTION 'Status must be none, dating or married';
     END IF;
-    INSERT INTO user_setting(user_id) VALUES (p_user_id) ON CONFLICT DO NOTHING;
-    UPDATE user_setting
+    INSERT INTO user_settings(user_id) VALUES (p_user_id) ON CONFLICT DO NOTHING;
+    UPDATE user_settings
     SET relationship_status = v_status,
         relationship_changed_at = CURRENT_TIMESTAMP,
         updated_at = CURRENT_TIMESTAMP
@@ -2300,7 +2305,7 @@ BEGIN
                               ARRAY[]::TEXT[])
                 ELSE ARRAY[]::TEXT[] END
     FROM app_user u
-    LEFT JOIN user_setting s ON s.user_id = u.user_id
+    LEFT JOIN user_settings s ON s.user_id = u.user_id
     LEFT JOIN user_name_color n ON n.user_id = u.user_id
          AND get_active_name_color(u.user_id, n.community_id) IS NOT NULL
     LEFT JOIN community c ON c.community_id = n.community_id
@@ -2964,7 +2969,7 @@ BEGIN
     IF is_adult_user(p_sender_id) <> is_adult_user(p_receiver_id) THEN
         RETURN 'age_gap';
     END IF;
-    IF EXISTS (SELECT 1 FROM user_setting s
+    IF EXISTS (SELECT 1 FROM user_settings s
                WHERE s.user_id = p_receiver_id
                  AND s.relationship_status IN ('dating', 'married'))
        AND NOT is_close_friend(p_receiver_id, p_sender_id) THEN
