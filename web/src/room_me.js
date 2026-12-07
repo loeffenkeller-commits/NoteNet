@@ -178,6 +178,9 @@ function ui(r){
     body.appendChild(me);
     var th=THEMES.filter(function(t){return t[0]===(st.theme||'auto');})[0];
     group(body,[
+      row({icon:'tag',color:'#7a8bd0',label:'Your name',value:st.name,go:rename})
+    ]);
+    group(body,[
       row({icon:'sun',color:'#e0a02a',label:'Appearance',value:th[1],go:appearance}),
       row({icon:'phone',color:'#4a7fd4',label:'Screen style',value:modeName(st.mode),go:screenStyle})
     ]);
@@ -191,6 +194,13 @@ function ui(r){
     ]);
     var f=el('p','pnote pfoot'); f.textContent='Everything here is saved on this device for now.'; body.appendChild(f);
   }
+  function rename(){ open('Your name',function(b){
+    var f=el('input','pfield'); f.type='text'; f.maxLength=30; f.value=st.name==='You'?'':st.name; f.placeholder='Your name'; f.setAttribute('aria-label','Your name'); b.appendChild(f);
+    var s=el('button','pbtn2'); s.type='button'; s.textContent='Save name';
+    s.addEventListener('click',function(){ NN.api.setName(f.value).then(function(v){ NN.toast('Hello, '+v+'. Your library has your name on it now.'); NN.refreshBooks&&NN.refreshBooks(); back(); }).catch(function(e){NN.toast(e.message);}); });
+    b.appendChild(s);
+    var n=el('p','pnote'); n.textContent='Your library and your shelf carry this name. Your @username stays as it is.'; b.appendChild(n);
+  }); }
   function appearance(){ open('Appearance',function(b){
     radios(b,THEMES,st.theme||'auto',function(v){ st.theme=v; NN.saveState(); NN.applyTheme(); },'Day and night change every room: the wood, the light and the weather.');
   }); }

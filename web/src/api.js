@@ -10,16 +10,34 @@ var DEFAULT={
   nameColor:'cooking',nameColorOn:true,
   mode:'custom-desk',mix:true,only:null,
   vote:null,answer:'',relationship:'Single',liked:{},reposted:{},sentLoveNote:null,
-  loveSeen:false,rail:null,lampOn:true,theme:'auto'
+  loveSeen:false,rail:null,lampOn:true,theme:'auto',
+  books:[],nicks:['dice','weight','duck','cactus']
 };
 function load(){ try{ var o=JSON.parse(localStorage.getItem('nn.state')||'null'); return Object.assign({},DEFAULT,o||{}); }catch(e){ return Object.assign({},DEFAULT); } }
 NN.state=load();
 NN.saveState=function(){ try{ localStorage.setItem('nn.state',JSON.stringify(NN.state)); }catch(e){} };
 var P=function(v){return Promise.resolve(v);};
+/* the library: politics and ideology live in a cupboard at the bottom, the rest of the shelves come in this order */
+NN.CAB=['political','ideological'];
+NN.SHELF_ORDER=['hobby','internet','tech','lifestyle','lgbtqia','religious'];
+NN.CAT_BLURB={hobby:'make something, go somewhere',internet:'loud, fast and online',tech:'wires and worries',lifestyle:'how we live',lgbtqia:'the pride shelf',religious:'the big questions'};
 var chatLog={}, comments={}, loveMsgs=[], sendTimes=[];
 
 function hash(n){ n=(n*2654435761)>>>0; return n; }
 NN.members=function(c){ return 800+hash(c.id*7+3)%9200; };
+
+/* Books you make are group chats. Today they live in this browser. The database has no private group room yet
+   (chat_room.kind allows public, community, monoquestion and thetalk), so the real version needs a 'group' kind
+   plus a member table: see README. */
+NN.BOOK_MAX=12;
+NN.bookRoom=function(b){
+  var n=1+(b.invited||[]).length;
+  return {id:'bk-'+b.id,name:b.name,sub:(b.open?'Open group chat':'Invite only group chat')+' · '+n+(n===1?' person':' people'),algo:null,online:n,mine:true,hue:b.hue,book:b};
+};
+NN.findRoom=function(id){
+  var r=NN.ROOMS.filter(function(x){return x.id===id;})[0]; if(r) return r;
+  var b=(NN.state.books||[]).filter(function(x){return 'bk-'+x.id===id;})[0]; return b?NN.bookRoom(b):null;
+};
 
 NN.api={
   posts:function(){ return P(NN.POSTS); },
@@ -37,7 +55,23 @@ NN.api={
   toggleLike:function(id){ var s=NN.state; s.liked[id]=!s.liked[id]; NN.saveState(); return P(s.liked[id]); },
   toggleRepost:function(id){ var s=NN.state; s.reposted[id]=!s.reposted[id]; NN.saveState(); return P(s.reposted[id]); },
   toggleJoin:function(slug){ var s=NN.state, i=s.joined.indexOf(slug); if(i<0) s.joined.push(slug); else s.joined.splice(i,1); NN.saveState(); return P(i<0); },
-  rooms:function(){ var j=NN.state.joined; return P(NN.ROOMS.filter(function(r){ return !r.algo || j.indexOf(r.algo)>=0; })); },
+  rooms:function(){ var j=NN.state.joined;
+    var base=NN.ROOMS.filter(function(r){ return !r.algo || j.indexOf(r.algo)>=0; });
+    return P(base.concat((NN.state.books||[]).map(NN.bookRoom))); },
+  books:function(){ return P(NN.state.books||[]); },
+  makeBook:function(o){
+    var s=NN.state; s.books=s.books||[];
+    if(s.books.length>=NN.BOOK_MAX) return Promise.reject(new Error('You can keep '+NN.BOOK_MAX+' books of your own. Delete one first.'));
+    var name=String(o.name||'').trim().slice(0,40); if(!name) return Promise.reject(new Error('Give your book a name first.'));
+    var id=Date.now().toString(36)+s.books.length;
+    var b={id:id,name:name,hue:o.hue==null?30:o.hue,open:!!o.open,invited:(o.invited||[]).slice(0,40),made:Date.now()};
+    s.books.push(b); NN.saveState();
+    var key='bk-'+id, who=b.invited[0], p=who&&NN.PEOPLE[who];
+    chatLog[key]=[{by:'__me',algo:s.nameColorOn?s.nameColor:null,text:'I made this book. Say hi.',when:'now'}];
+    if(p) chatLog[key].push({by:who,algo:null,text:'Hi! Glad to be in here.',when:'now'});
+    return P(b); },
+  deleteBook:function(id){ var s=NN.state; s.books=(s.books||[]).filter(function(b){return b.id!==id;}); delete chatLog['bk-'+id]; NN.saveState(); return P(true); },
+  setName:function(name){ var v=String(name||'').trim().slice(0,30); if(!v) return Promise.reject(new Error('Type a name first.')); NN.state.name=v; NN.saveState(); return P(v); },
   messages:function(room){
     if(!chatLog[room]) chatLog[room]=(NN.CHAT[room]||[]).map(function(m,i){return {by:m[0],algo:m[1],text:m[2],when:NN.TIMES[(i*2+1)%NN.TIMES.length]};});
     return P(chatLog[room]); },

@@ -214,6 +214,8 @@ NN.leaveRoom=function(){
   S.dirtyCam=S.dirtyLight=true;
   R.cur=null; hide(r); if(NN.updateRail) NN.updateRail();
 };
+/* books or your name changed: rebuild the rooms that show them */
+NN.refreshBooks=function(){ Object.keys(R.list).forEach(function(k){ var r=R.list[k]; if(r.refreshBooks) r.refreshBooks(); }); };
 /* sheets above a room push it back a little */
 NN.rooms.sheetState=function(open){ R.sheetOpen=open; Object.keys(R.list).forEach(function(k){R.list[k].el.classList.toggle('back',open);}); };
 addEventListener('resize',function(){

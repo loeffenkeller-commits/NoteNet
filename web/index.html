@@ -290,11 +290,11 @@ textarea.field{resize:none;min-height:84px}
 .cmt .nm{font-weight:700;font-size:14px}
 .cmt .when{font-size:12px;color:var(--ink-soft);margin-left:6px}
 .cmt p{margin:3px 0 0;font-size:15px}
-.room{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px;margin:0 0 8px;border:0;border-radius:4px;cursor:pointer;
+.rrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 10px;margin:0 0 8px;border:0;border-radius:4px;cursor:pointer;
   background:#fff;box-shadow:0 1px 2px rgba(27,35,50,.25),inset 4px 0 0 var(--c,#667)}
-.room b{display:block;font-size:15.5px}
-.room small{color:var(--ink-soft);font-size:13px}
-.room .meta{margin-left:auto;font:600 11.5px/1 var(--ui);color:var(--ink-soft)}
+.rrow b{display:block;font-size:15.5px}
+.rrow small{color:var(--ink-soft);font-size:13px}
+.rrow .meta{margin-left:auto;font:600 11.5px/1 var(--ui);color:var(--ink-soft)}
 .msgs{display:flex;flex-direction:column;gap:9px;padding-bottom:6px}
 .msg{max-width:88%;padding:8px 11px;border-radius:3px 12px 12px 12px;background:#fff;box-shadow:0 1px 2px rgba(27,35,50,.22)}
 .msg.me{align-self:flex-end;border-radius:12px 3px 12px 12px;background:#ffe7bf}
@@ -383,6 +383,52 @@ body[data-desk="0"] .sheet .clip{display:none}
 .msgs:empty::before{content:"No messages yet. Say hello.";color:var(--ink-soft);font-size:14px}
 .pcard .tape{--tape:#0b0e13}
 @media (max-width:380px){.rb span{font-size:9.5px}}
+
+/* ───────── desk tools: zoom out, tidy, nick-nacks ───────── */
+#dtools{position:fixed;right:12px;bottom:calc(var(--safe-b,0px) + 78px);z-index:40;display:flex;gap:8px;align-items:flex-end;pointer-events:none}
+#dtools>*{pointer-events:auto}
+body.sheets-open #dtools,body.in-room #dtools,body[data-desk="0"] #dtools{display:none}
+.dbt{appearance:none;width:60px;height:58px;border:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:#dfe5f1;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015)),rgba(12,16,26,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 18px rgba(0,0,0,.45);touch-action:manipulation}
+.dbt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dbt span{font:600 10px/1 var(--ui);letter-spacing:.01em;white-space:nowrap}
+.dbt:hover{color:#fff}
+.dbt:active{transform:scale(.94)}
+.dbt:focus-visible,.dundo:focus-visible,.dact:focus-visible,.dnick:focus-visible{outline:2.5px solid #ffcf93;outline-offset:2px}
+.dbt[aria-pressed="true"]{color:#fff;background:radial-gradient(circle at 50% 30%,rgba(255,196,120,.34),rgba(255,196,120,.06) 70%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(12,16,26,.78)}
+.dundo{appearance:none;align-self:center;height:40px;padding:0 16px;border:0;border-radius:20px;cursor:pointer;font:700 13.5px/1 var(--ui);color:#2a1a08;background:linear-gradient(180deg,#ffcf93,#f0a24c);box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.dundo[hidden],.dpop[hidden]{display:none}
+.dpop{position:fixed;right:12px;bottom:calc(var(--safe-b,0px) + 146px);width:min(332px,calc(100vw - var(--rail-w,72px) - 26px));padding:16px 16px 12px;border-radius:6px;
+  background:linear-gradient(180deg,#faf5e8,#efe7d2);color:#1b2332;box-shadow:0 18px 36px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.3);max-height:calc(100vh - var(--safe-b,0px) - 170px);overflow:auto}
+.dpop h3{margin:0 0 4px;font:400 17px/1.1 var(--label);letter-spacing:.02em}
+.dpop p{margin:0 0 10px;font:450 13.5px/1.4 var(--ui);color:#4a5568}
+.dact{appearance:none;display:block;width:100%;text-align:left;margin:0 0 7px;padding:11px 12px;border:0;border-radius:4px;background:#fff;color:#1b2332;cursor:pointer;box-shadow:0 1px 2px rgba(27,35,50,.28)}
+.dact b{display:block;font:700 15px/1.2 var(--ui)}
+.dact small{display:block;margin-top:2px;font:450 12.5px/1.3 var(--ui);color:#5a6678}
+.dact:active{transform:translateY(1px)}
+.dact[disabled]{opacity:.5;cursor:default}
+.dnicks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dnick{appearance:none;text-align:left;padding:10px 11px;border:0;border-radius:4px;background:#fff;color:#1b2332;cursor:pointer;box-shadow:0 1px 2px rgba(27,35,50,.28)}
+.dnick b{display:block;font:700 14px/1.2 var(--ui)}
+.dnick small{display:block;margin-top:2px;font:450 12px/1.25 var(--ui);color:#5a6678}
+.dnick[aria-pressed="true"]{background:linear-gradient(180deg,#ffd9a6,#f6b25d);box-shadow:inset 0 0 0 1.5px #c9791f,0 1px 2px rgba(27,35,50,.28)}
+.dnick[aria-pressed="true"] small{color:#5a3a12}
+body[data-theme="day"] .dbt{color:#3b475c;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.4));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(40,50,70,.3)}
+body[data-theme="day"] .dbt:hover{color:#10151f}
+body[data-theme="day"] .dbt[aria-pressed="true"]{color:#10151f;background:radial-gradient(circle at 50% 30%,rgba(255,200,120,.6),rgba(255,200,120,.12) 70%),linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
+/* tidy: notes glide to their new places; new nick-nacks drop in */
+#world.tidying .obj{transition:transform .72s cubic-bezier(.22,.8,.2,1)}
+.obj.drop .body{animation:nickdrop .55s cubic-bezier(.3,.9,.3,1)}
+@keyframes nickdrop{from{translate:0 0 120px}to{translate:0 0 0}}
+.obj .rolling{animation:diceroll .7s ease-in-out}
+@keyframes diceroll{0%{translate:0 0 0;rotate:0 0 1 0deg}40%{translate:0 -8px 54px;rotate:0 0 1 170deg}100%{translate:0 0 0;rotate:0 0 1 360deg}}
+.obj .ringing{animation:bellring .7s ease-out}
+@keyframes bellring{0%{rotate:1 0 0 0deg}15%{rotate:1 0 0 9deg}35%{rotate:1 0 0 -7deg}60%{rotate:1 0 0 4deg}100%{rotate:1 0 0 0deg}}
+@media (prefers-reduced-motion:reduce){#world.tidying .obj{transition-duration:.01ms}.obj.drop .body,.obj .rolling,.obj .ringing{animation:none}}
+@media (max-width:380px){.dbt{width:54px}.dbt span{font-size:9.5px}}
+
+.sheet.fresh{pointer-events:none}
 
 /* ───────────────────────── themes: day and night ─────────────────────────
    body[data-theme] is set by NN.applyTheme(). Everything below reads from it. */
@@ -794,6 +840,72 @@ div.prow{cursor:default}
 .seg{min-width:0}
 .seg button{min-width:0;padding-left:3px;padding-right:3px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* ───────────────────────── the library, second edition ───────────────────────── */
+.nameplate{display:flex;align-items:center;justify-content:center;border-radius:3px;background:linear-gradient(180deg,#f6e19a,#cfa94c 55%,#a98532);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(90,60,10,.28)}
+.nameplate span{font:400 12.5px/1 var(--label);letter-spacing:.07em;color:#3b2a08;text-shadow:0 1px 0 rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+.plate em{font-style:normal;opacity:.68;letter-spacing:.02em}
+.plate.own{background:linear-gradient(180deg,#ffe9a0,#e3b441 55%,#b8861e)}
+.bk .rib.gold{background:linear-gradient(90deg,#c99b1c,#ffe27a 50%,#a97a0c)}
+.bk .rib.teal{background:linear-gradient(90deg,#1f7a73,#46c0b4 50%,#16615b)}
+.bk.pick .sp{animation:pickglow 2.8s ease-in-out infinite}
+@keyframes pickglow{0%,100%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 0 rgba(255,220,120,0)}50%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 16px 2px rgba(255,220,120,.75)}}
+.bk.flash .sp{animation:flashbk .6s ease-in-out 3}
+@keyframes flashbk{0%,100%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4)}50%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 22px 6px rgba(255,236,160,.95)}}
+.bk.blank .sp{color:#4a3a1a;background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(255,255,255,.35) 18%,rgba(255,255,255,0) 44%,rgba(0,0,0,.2) 100%),repeating-linear-gradient(45deg,rgba(120,100,60,.08) 0 1px,transparent 1px 3px),var(--bg);box-shadow:inset 0 0 0 2px rgba(201,165,74,.95),inset 0 0 0 3px rgba(90,70,20,.35)}
+.bk.blank .sp span{text-shadow:0 1px 0 rgba(255,255,255,.55);font-weight:700;font-family:var(--ui)}
+.bk.blank .sp::before,.bk.blank .sp::after{display:none}
+.sign .pickbtn{display:block;margin-top:3px;padding:0;border:0;background:none;font:700 12.5px/1.2 var(--ui);color:#7a2a24;cursor:pointer;text-align:left}
+.sign .pickbtn u{text-decoration-color:rgba(122,42,36,.45);text-underline-offset:2px}
+
+/* the cupboard at the bottom: debates and politics */
+.cupbody{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.06) 14%),var(--wood-h)}
+.cupin{background:linear-gradient(180deg,#0a0603,#1a0f08)}
+.cdoor{transform-style:preserve-3d;transform-origin:0 50%;cursor:pointer;transition:rotate .38s cubic-bezier(.2,.9,.25,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(0,0,0,.3)),var(--wood-h);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 7px rgba(255,255,255,.05),inset 0 0 0 8px rgba(0,0,0,.28),inset 0 0 18px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.45)}
+body[data-theme="night"] .cdoor{background:linear-gradient(180deg,rgba(255,235,200,.18),rgba(255,235,200,0) 30%,rgba(0,0,0,.4)),var(--wood-h)}
+.cdoor.ajar{rotate:0 1 0 -34deg}
+.cdoor.jig{animation:jig .7s ease-in-out}
+@keyframes jig{0%,100%{rotate:0 1 0 0deg}25%{rotate:0 1 0 -9deg}55%{rotate:0 1 0 -3deg}80%{rotate:0 1 0 -6deg}}
+.cdoor.glow{animation:doorglow 1.1s ease-in-out infinite}
+@keyframes doorglow{0%,100%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 0 0 rgba(255,220,130,0)}50%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 0 24px 6px rgba(255,220,130,.9)}}
+.cdoor:focus-visible{outline-offset:-4px}
+.cplate{position:absolute;left:50%;top:16%;width:80%;transform:translateX(-50%);padding:7px 4px 6px;border-radius:2px;text-align:center;background:linear-gradient(180deg,#f6e19a,#cfa94c 55%,#a98532);box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.4);color:#3b2a08}
+.cplate b{display:block;font:400 12.5px/1 var(--label);letter-spacing:.06em}
+.cplate i{display:block;font:italic 500 10.5px/1.2 var(--ui);margin-top:2px}
+
+/* the cat and the jar */
+.dec.cat .cbody{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,1.05)}}
+.dec.cat.purr .cbody{animation:purr .09s linear 14}
+@keyframes purr{50%{transform:translateY(-1.1px)}}
+.dec.cat .catl{cursor:pointer}
+.dec.jar{cursor:pointer}
+.dec.jar.shake{animation:jarshake .6s ease-in-out}
+@keyframes jarshake{0%,100%{rotate:0 0 1 0deg}20%{rotate:0 0 1 -7deg}45%{rotate:0 0 1 6deg}70%{rotate:0 0 1 -4deg}}
+.jarlabel{background:#f6efd9;border-radius:1px;text-align:center;padding-top:3px;color:#5a2a1a;box-shadow:0 0 0 .5px rgba(0,0,0,.3)}
+.jarlabel b{display:block;font:700 7px/1 var(--ui);letter-spacing:.04em}
+.jarlabel i{display:block;font:italic 700 8.5px/1.2 var(--ui)}
+@media (prefers-reduced-motion:reduce){.bk.pick .sp,.dec.cat .cbody,.cdoor.glow{animation:none}.bk.pick .sp{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 12px 2px rgba(255,220,120,.6)}}
+
+/* flat Views list, make a book */
+.spine.blank{color:#4a3a1a;box-shadow:inset 0 0 0 2px rgba(201,165,74,.95)}
+.spine.blank span{text-shadow:none}
+.rrow.hit{box-shadow:0 0 0 2px #e0a02a}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:38px;height:38px;border-radius:50%;border:0;background:var(--sw);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.swatch[aria-checked="true"]{box-shadow:0 0 0 3px #fff,0 0 0 5px #1b2332}
+.invchips{display:flex;flex-wrap:wrap;gap:8px}
+.invchip{appearance:none;border:0;border-radius:99px;padding:9px 14px;font:600 14px/1 var(--ui);background:rgba(27,35,50,.1);color:var(--ink);cursor:pointer}
+.invchip[aria-pressed="true"]{background:#e58e2b;color:#2a1a08}
+.pfield{width:100%;font:500 16px/1.3 var(--ui);padding:13px 14px;border:0;border-radius:13px;color:var(--sink);background:var(--scard);box-shadow:0 0 0 1px var(--sline);margin-top:8px}
+.pfield:focus{outline:none;box-shadow:0 0 0 2px var(--sacc)}
+
+/* a button that stays at the bottom of a sheet */
+.sh-foot{display:flex;padding:10px 12px calc(var(--safe-b,0px) + 12px) 56px;border-top:1px dashed rgba(27,35,50,.25)}
+@media (max-width:520px){.sh-foot{padding-left:40px}}
+.sh-foot .sh-btn{flex:1;padding:14px 12px 13px;font-size:13px}
+
 </style>
 </head>
 <body data-mode="custom-desk" data-desk="1" data-custom="1">
@@ -973,7 +1085,7 @@ var S = NN.scene = {
   focus:{x:6,y:-60}, vel:{x:0,y:0}, shift:36,
   tilt:{rx:15,ry:0}, baseRx:5.5,
   ptr:{rx:0,ry:0}, gyro:{rx:0,ry:0,on:false},
-  zoom:1, push:0, pushTarget:0,
+  zoom:1, zm:1, zmT:1, focusT:null, railW:72, overview:false, push:0, pushTarget:0,
   lamp:{x:70,y:-222,z:278,on:0,switch:true,bx:350,by:-300},
   day:false, sun:{x:-900,y:-760,z:900,on:1}, paused:false,
   items:[], byId:{}, dirtyCam:true, dirtyLight:true,
@@ -1017,7 +1129,7 @@ S.init = function(){
 S.resize = function(){
   var w=innerWidth,h=innerHeight;
   S.zoom = clamp(Math.min(w,h*.62)/390,.95,1.28);
-  var rl=$('#rail'); S.shift=((rl?rl.offsetWidth:72)/2)/S.zoom;
+  var rl=$('#rail'); S.railW=rl?rl.offsetWidth:72; S.shift=(S.railW/2)/S.zoom;
   var c=$('#motes'); if(c){var dpr=Math.min(2,devicePixelRatio||1); c.width=w*dpr; c.height=h*dpr; c.style.width=w+'px'; c.style.height=h+'px'; S.dpr=dpr;}
   S.items.forEach(S.measure);
   S.dirtyCam=S.dirtyLight=true;
@@ -1058,6 +1170,22 @@ function place(it){
   it.obj.style.transform='translate3d('+it.x+'px,'+it.y+'px,0) rotate('+it.r+'deg)';
 }
 S.place = place;
+S.remove = function(it){ var i=S.items.indexOf(it); if(i>=0) S.items.splice(i,1); delete S.byId[it.id]; if(it.obj&&it.obj.parentNode) it.obj.parentNode.removeChild(it.obj); };
+S.setH = function(it,h){ it.h=h; it.obj.style.setProperty('--h',h+'px'); it.obj.style.setProperty('--hz',h+'px'); };
+/* zoom out to see the whole desk, and back. The camera eases there; the focus is where the notes are. */
+S.setOverview = function(on){
+  on=!!on; if(on===S.overview) return; S.overview=on;
+  if(on){
+    S.prevFocus={x:S.focus.x,y:S.focus.y};
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    S.items.forEach(function(it){ if(it.type==='lamp'||it.type==='heart') return;
+      var hw=(it.w||120)/2+50, hh=(it.hh||100)/2+50; x0=Math.min(x0,it.x-hw); x1=Math.max(x1,it.x+hw); y0=Math.min(y0,it.y-hh); y1=Math.max(y1,it.y+hh); });
+    if(x0>x1){x0=-500;x1=500;y0=-400;y1=400;}
+    var vw=innerWidth-S.railW, vh=innerHeight, fit=Math.min(vw/((x1-x0)*S.zoom),vh/((y1-y0)*S.zoom));
+    S.zmT=clamp(fit*.96,.16,.7); S.focusT={x:(x0+x1)/2,y:(y0+y1)/2};
+  } else { S.zmT=1; S.focusT=S.prevFocus||null; }
+  S.dirtyCam=true;
+};
 
 /* the light model */
 var R2=470*470;
@@ -1104,7 +1232,7 @@ S.setDay = function(d){ d=!!d; if(S.day===d) return; S.day=d; S.dirtyLight=true;
 
 /* ───────── camera ───────── */
 S.applyCamera = function(){
-  var t=S.tilt, z=S.zoom;
+  var t=S.tilt, z=S.zoom*S.zm, sh=(S.railW/2)/z; S.shift=sh;
   S.camera.style.transform='translate3d(0,0,'+S.push.toFixed(1)+'px) rotateX('+t.rx.toFixed(2)+'deg) rotateY('+t.ry.toFixed(2)+'deg) scale3d('+z+','+z+','+z+')';
   S.world.style.transform='translate3d('+(-S.focus.x+S.shift).toFixed(1)+'px,'+(-S.focus.y).toFixed(1)+'px,0)';
   S.dirtyCam=false;
@@ -1169,6 +1297,10 @@ function tick(now){
   if(!S.dragging && (Math.abs(S.vel.x)>2||Math.abs(S.vel.y)>2)){
     S.focus.x+=S.vel.x*dt; S.focus.y+=S.vel.y*dt; var f=Math.pow(.0009,dt); S.vel.x*=f; S.vel.y*=f; S.clampFocus(); S.dirtyCam=true;
   }
+  if(Math.abs(S.zmT-S.zm)>.002){ S.zm+=(S.zmT-S.zm)*(1-Math.exp(-dt*6)); S.dirtyCam=true; } else if(S.zm!==S.zmT){ S.zm=S.zmT; S.dirtyCam=true; }
+  if(S.focusT){ var fx=S.focusT.x-S.focus.x, fy=S.focusT.y-S.focus.y;
+    if(Math.abs(fx)+Math.abs(fy)<1){ S.focus.x=S.focusT.x; S.focus.y=S.focusT.y; S.focusT=null; } else { var kf=1-Math.exp(-dt*6); S.focus.x+=fx*kf; S.focus.y+=fy*kf; }
+    S.dirtyCam=true; }
   // tilt: pointer or gyro, plus a very small idle drift so depth is visible without input
   var sway=NN.reduced?0:Math.sin(now/3400)*.55, swayY=NN.reduced?0:Math.sin(now/4700+1.3)*.8;
   var amp=S.pushTarget<0?.45:1;
@@ -1190,13 +1322,13 @@ function tick(now){
 
 /* ───────── input: pan, hold-to-pick-up, tilt ───────── */
 var g=null;
-function worldDelta(d){return d/S.zoom;}
+function worldDelta(d){return d/(S.zoom*S.zm);}
 function onDown(e){
   if(e.button>0||!S.mode.desk) return;
   var ob=e.target.closest&&e.target.closest('.obj'), it=ob?S.byId[ob.dataset.id]:null;
   g={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,t0:performance.now(),item:it,target:e.target,mode:'wait',moved:0,hist:[]};
   S.stage.setPointerCapture&&S.stage.setPointerCapture(e.pointerId);
-  S.vel.x=S.vel.y=0;
+  S.vel.x=S.vel.y=0; S.focusT=null;
   if(it && it.type==='lamp'){
     var onHead=e.target.closest('.lamp-head');
     if(onHead && S.mode.custom){ g.mode='drag'; g.item=it; S.stage.classList.add('panning'); }
@@ -1257,7 +1389,7 @@ S.start = function(){
   st.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse'&&!g){S.ptr.rx=S.ptr.ry=0;} });
   st.addEventListener('wheel',function(e){ if(!S.mode.desk) return; e.preventDefault();
     var dx=e.shiftKey?e.deltaY:e.deltaX, dy=e.shiftKey?0:e.deltaY;
-    S.focus.x+=dx/S.zoom; S.focus.y+=dy/S.zoom; S.clampFocus(); S.dirtyCam=true; },{passive:false});
+    S.focusT=null; S.focus.x+=dx/(S.zoom*S.zm); S.focus.y+=dy/(S.zoom*S.zm); S.clampFocus(); S.dirtyCam=true; },{passive:false});
   addEventListener('keydown',function(e){
     if(!S.mode.desk||document.body.classList.contains('sheets-open')) return;
     var t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
@@ -1531,6 +1663,111 @@ NN.buildLamp = function(){
   return it;
 };
 
+/* ───────── nick-nacks: small things you can put on the desk or take off again ───────── */
+function pip(n){
+  var P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]}[n];
+  return P.map(function(q){return 'radial-gradient(circle at '+q[0]+'% '+q[1]+'%,#1d1d22 0 9%,transparent 10%)';}).join(',')+',linear-gradient(145deg,'+lc('#fbf8f0')+','+lc('#e0dbcb')+')';
+}
+/* two dice. Tap them and they roll. */
+NN.buildDice = function(){
+  var b=stage3(124,80), tops=[], wraps=[];
+  function die(left,top,rot,f){
+    var wrap=layer(b,{left:px(left),top:px(top),width:'34px',height:'34px',transformStyle:'preserve-3d',transform:'rotate('+rot+'deg)'});
+    var bx=box3d(34,34,34,{top:pip(f[0]),south:pip(f[1]),north:pip(7-f[1]),east:pip(f[2]),west:pip(7-f[2])});
+    [].forEach.call(bx.children,function(c){c.style.borderRadius='6px';});
+    wrap.appendChild(bx); tops.push(bx.children[0]); wraps.push(wrap);
+  }
+  die(14,18,-14,[4,2,3]); die(66,30,22,[5,3,1]);
+  function roll(){
+    var a=1+Math.floor(Math.random()*6), c=1+Math.floor(Math.random()*6);
+    wraps.forEach(function(w){w.classList.remove('rolling'); void w.offsetWidth; w.classList.add('rolling');});
+    setTimeout(function(){ tops[0].style.background=pip(a); tops[1].style.background=pip(c); },300);
+    setTimeout(function(){ wraps.forEach(function(w){w.classList.remove('rolling');}); },720);
+    NN.toast&&NN.toast('Rolled '+a+' and '+c+(a===c?'. Doubles.':'.'));
+  }
+  return prop('nick-dice',0,0,0,34,b,{onTap:roll});
+};
+/* a glass paperweight with a pressed flower inside */
+NN.buildWeight = function(){
+  var b=stage3(110,110), root=el('div'); css(root,{position:'absolute',left:'55px',top:'55px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*28%)', ly='calc(50% + var(--ly,-.4)*28%)';
+  disc(root,84,0,'radial-gradient(circle,'+lc('#c4dcea')+' 0,'+lc('#84b4cf')+' 70%,'+lc('#4c8099')+')',{boxShadow:'0 0 0 .6px rgba(0,20,40,.35)'});
+  for(var k=0;k<7;k++) layer(root,{width:'22px',height:'12px',left:'-1px',top:'-6px',borderRadius:'60% 100% 100% 60%',background:'linear-gradient(90deg,'+lc('#f8bfd2')+','+lc('#e5708f')+')',transformOrigin:'0 50%',transform:'translateZ(5px) rotate('+(k*51+12)+'deg)'});
+  disc(root,10,6,'radial-gradient(circle,'+lc('#ffe27a')+','+lc('#dc9c1c')+')');
+  for(var i=0;i<10;i++){ var rr=84*Math.sqrt(1-Math.pow(i/10.5,2)); disc(root,rr,7+i*3.4,'radial-gradient(circle at '+lx+' '+ly+',rgba(255,255,255,.55) 0,rgba(210,236,250,.15) 24%,rgba(120,180,215,.1) 70%,rgba(60,120,170,.22))'); }
+  disc(root,18,40,'radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%)',{left:'-26px',top:'-30px'});
+  return prop('nick-weight',0,0,0,42,b);
+};
+/* a rubber duck, seen from above. Squeak. */
+NN.buildDuck = function(){
+  var b=stage3(116,100);
+  function svg(top){
+    var f=function(c,d){return 'style="fill:'+lc(top?c:d)+'"';};
+    var h='<svg viewBox="0 0 116 100" width="116" height="100" style="display:block;overflow:visible">'+
+      '<path d="M18 50Q6 46 8 36Q20 40 26 46Z" '+f('#f4c21c','#b98a08')+'/>'+
+      '<ellipse cx="50" cy="52" rx="35" ry="27" '+f('#f8cf2e','#b98a08')+'/>'+
+      '<circle cx="84" cy="48" r="18" '+f('#f8cf2e','#b98a08')+'/>';
+    if(top) h+='<path d="M96 40Q112 44 112 49Q112 55 96 56Q101 48 96 40Z" style="fill:'+lc('#f08a24')+'"/>'+
+      '<path d="M28 40Q50 28 70 44Q50 62 28 60Z" style="fill:'+lc('#eeb90e')+';stroke:'+lc('#c08e06')+';stroke-width:1.5"/>'+
+      '<circle cx="88" cy="40" r="2.8" style="fill:#1b1b22"/><circle cx="88" cy="57" r="2.8" style="fill:#1b1b22"/><ellipse cx="62" cy="40" rx="14" ry="6" style="fill:rgba(255,255,255,.3)"/>';
+    return h+'</svg>';
+  }
+  for(var i=0;i<6;i++){ var l=layer(b,{left:0,top:0,width:'116px',height:'100px',transform:'translateZ('+(i*2.6)+'px)'}); l.innerHTML=svg(i===5); }
+  return prop('nick-duck',0,0,0,18,b,{onTap:function(){ NN.toast&&NN.toast('Squeak.'); }});
+};
+/* a brass desk bell. Ding. */
+NN.buildBell = function(){
+  var b=stage3(110,110), root=el('div'); css(root,{position:'absolute',left:'55px',top:'55px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*32%)', ly='calc(50% + var(--ly,-.4)*32%)';
+  function brass(){return 'radial-gradient(circle at '+lx+' '+ly+','+lc('#fff1b4')+' 0,'+lc('#e4b444')+' 32%,'+lc('#a87a1a')+' 72%,'+lc('#6c4a0c')+')';}
+  for(var i=0;i<3;i++) disc(root,92,i*2,brass(),{boxShadow:'0 0 0 .6px rgba(60,36,0,.4)'});
+  var dome=el('div'); css(dome,{position:'absolute',left:0,top:0,transformStyle:'preserve-3d'}); root.appendChild(dome);
+  for(var j=0;j<9;j++){ var rr=64*Math.sqrt(1-Math.pow(j/9.6,2)); disc(dome,rr,8+j*2.6,brass(),{boxShadow:'0 0 0 .5px rgba(60,36,0,.3)'}); }
+  disc(dome,14,32,brass()); disc(dome,7,35,'radial-gradient(circle,'+lc('#fff6cc')+','+lc('#d9a63a')+')');
+  return prop('nick-bell',0,0,0,36,b,{onTap:function(it){ var d=dome; d.classList.remove('ringing'); void d.offsetWidth; d.classList.add('ringing'); setTimeout(function(){d.classList.remove('ringing');},700); NN.toast&&NN.toast('Ding!'); }});
+};
+/* a framed photograph lying on the desk */
+NN.buildFrame = function(){
+  var b=stage3(132,106), wood=function(a,c){return 'linear-gradient(180deg,'+lc(a)+','+lc(c)+')';};
+  var bx=box3d(114,88,9,{top:'#000',south:wood('#8a5a2e','#5c3a1c'),north:wood('#8a5a2e','#5c3a1c'),east:wood('#7a4f28','#4e3018'),west:wood('#7a4f28','#4e3018')});
+  var t=bx.children[0]; t.style.boxSizing='border-box'; t.style.border='8px solid #8a5a2e'; t.style.borderRadius='2px';
+  t.style.background='linear-gradient(115deg,rgba(255,255,255,.3) 0 16%,rgba(255,255,255,0) 17%),'+NN.PHOTOS.sea;
+  t.style.boxShadow='inset 0 0 0 5px rgba(243,236,220,.96),inset 0 0 8px 5px rgba(0,0,0,.25)';
+  t.style.filter='brightness(calc(.3 + var(--lit,1)*.7))';
+  css(bx,{left:'9px',top:'9px'}); b.appendChild(bx);
+  return prop('nick-frame',0,0,0,9,b);
+};
+/* a little barrel cactus in a clay pot, with one flower. It did warn you. */
+NN.buildCactus = function(){
+  var b=stage3(100,100), root=el('div'); css(root,{position:'absolute',left:'50px',top:'50px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*28%)', ly='calc(50% + var(--ly,-.4)*28%)';
+  for(var i=0;i<5;i++) disc(root,66-i*1.4,i*3.2,'radial-gradient(circle at '+lx+' '+ly+','+lc('#dc8460')+','+lc('#a95430')+' 70%,'+lc('#7a3a1e')+')');
+  disc(root,72,16,'radial-gradient(circle at '+lx+' '+ly+','+lc('#e89870')+','+lc('#b25c36')+')');
+  disc(root,58,17,'radial-gradient(circle,'+lc('#3d2b1f')+','+lc('#271a12')+')');
+  var prof=[40,43,44,42,38,32,25,17];
+  prof.forEach(function(r,k){ disc(root,r,19+k*3.4,'radial-gradient(circle at '+lx+' '+ly+',rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-conic-gradient(from 0deg,'+lc('#43945a')+' 0 11.25deg,'+lc('#2a6a3c')+' 11.25deg 22.5deg)',{boxShadow:'0 0 0 .5px rgba(0,30,10,.3)'}); });
+  disc(root,30,46,'radial-gradient(circle,rgba(255,250,214,.9) 0 1.2px,transparent 1.8px) 0 0/7px 7px');
+  for(var k=0;k<5;k++) layer(root,{width:'16px',height:'9px',left:'0',top:'-4.5px',borderRadius:'50% 100% 100% 50%',background:'linear-gradient(90deg,'+lc('#f7b7cc')+','+lc('#e4608a')+')',transformOrigin:'0 50%',transform:'translateZ(52px) rotate('+(k*72)+'deg)'});
+  disc(root,7,53,'radial-gradient(circle,'+lc('#ffe27a')+','+lc('#dc9c1c')+')');
+  return prop('nick-cactus',0,0,0,52,b,{onTap:function(){ NN.toast&&NN.toast('Ow. It did warn you.'); }});
+};
+NN.NICKS = [
+  {id:'dice',name:'Dice',hint:'tap to roll',x:262,y:-214,r:8,build:NN.buildDice},
+  {id:'weight',name:'Paperweight',hint:'glass and a flower',x:-268,y:34,r:0,build:NN.buildWeight},
+  {id:'duck',name:'Rubber duck',hint:'tap for a squeak',x:34,y:166,r:-18,build:NN.buildDuck},
+  {id:'cactus',name:'Cactus',hint:'small and sharp',x:-130,y:-292,r:0,build:NN.buildCactus},
+  {id:'bell',name:'Desk bell',hint:'tap to ring',x:590,y:-104,r:0,build:NN.buildBell},
+  {id:'frame',name:'Photo frame',hint:'a view of the sea',x:-70,y:306,r:-6,build:NN.buildFrame}
+];
+NN.nickById = function(id){ for(var i=0;i<NN.NICKS.length;i++) if(NN.NICKS[i].id===id) return NN.NICKS[i]; return null; };
+/* put one on the desk. Without a spot it goes where the camera is looking. */
+NN.addNick = function(id,spot){
+  var d=NN.nickById(id); if(!d||S.byId['nick-'+id]) return null;
+  var it=d.build(); it.x=spot?spot.x:d.x; it.y=spot?spot.y:d.y; it.r=spot?spot.r:d.r;
+  S.add(it); S.dirtyLight=true; return it;
+};
+NN.removeNick = function(id){ var it=S.byId['nick-'+id]; if(it) S.remove(it); };
+
 })();
 
 /* ---- api.js ---- */
@@ -1546,16 +1783,34 @@ var DEFAULT={
   nameColor:'cooking',nameColorOn:true,
   mode:'custom-desk',mix:true,only:null,
   vote:null,answer:'',relationship:'Single',liked:{},reposted:{},sentLoveNote:null,
-  loveSeen:false,rail:null,lampOn:true,theme:'auto'
+  loveSeen:false,rail:null,lampOn:true,theme:'auto',
+  books:[],nicks:['dice','weight','duck','cactus']
 };
 function load(){ try{ var o=JSON.parse(localStorage.getItem('nn.state')||'null'); return Object.assign({},DEFAULT,o||{}); }catch(e){ return Object.assign({},DEFAULT); } }
 NN.state=load();
 NN.saveState=function(){ try{ localStorage.setItem('nn.state',JSON.stringify(NN.state)); }catch(e){} };
 var P=function(v){return Promise.resolve(v);};
+/* the library: politics and ideology live in a cupboard at the bottom, the rest of the shelves come in this order */
+NN.CAB=['political','ideological'];
+NN.SHELF_ORDER=['hobby','internet','tech','lifestyle','lgbtqia','religious'];
+NN.CAT_BLURB={hobby:'make something, go somewhere',internet:'loud, fast and online',tech:'wires and worries',lifestyle:'how we live',lgbtqia:'the pride shelf',religious:'the big questions'};
 var chatLog={}, comments={}, loveMsgs=[], sendTimes=[];
 
 function hash(n){ n=(n*2654435761)>>>0; return n; }
 NN.members=function(c){ return 800+hash(c.id*7+3)%9200; };
+
+/* Books you make are group chats. Today they live in this browser. The database has no private group room yet
+   (chat_room.kind allows public, community, monoquestion and thetalk), so the real version needs a 'group' kind
+   plus a member table: see README. */
+NN.BOOK_MAX=12;
+NN.bookRoom=function(b){
+  var n=1+(b.invited||[]).length;
+  return {id:'bk-'+b.id,name:b.name,sub:(b.open?'Open group chat':'Invite only group chat')+' · '+n+(n===1?' person':' people'),algo:null,online:n,mine:true,hue:b.hue,book:b};
+};
+NN.findRoom=function(id){
+  var r=NN.ROOMS.filter(function(x){return x.id===id;})[0]; if(r) return r;
+  var b=(NN.state.books||[]).filter(function(x){return 'bk-'+x.id===id;})[0]; return b?NN.bookRoom(b):null;
+};
 
 NN.api={
   posts:function(){ return P(NN.POSTS); },
@@ -1573,7 +1828,23 @@ NN.api={
   toggleLike:function(id){ var s=NN.state; s.liked[id]=!s.liked[id]; NN.saveState(); return P(s.liked[id]); },
   toggleRepost:function(id){ var s=NN.state; s.reposted[id]=!s.reposted[id]; NN.saveState(); return P(s.reposted[id]); },
   toggleJoin:function(slug){ var s=NN.state, i=s.joined.indexOf(slug); if(i<0) s.joined.push(slug); else s.joined.splice(i,1); NN.saveState(); return P(i<0); },
-  rooms:function(){ var j=NN.state.joined; return P(NN.ROOMS.filter(function(r){ return !r.algo || j.indexOf(r.algo)>=0; })); },
+  rooms:function(){ var j=NN.state.joined;
+    var base=NN.ROOMS.filter(function(r){ return !r.algo || j.indexOf(r.algo)>=0; });
+    return P(base.concat((NN.state.books||[]).map(NN.bookRoom))); },
+  books:function(){ return P(NN.state.books||[]); },
+  makeBook:function(o){
+    var s=NN.state; s.books=s.books||[];
+    if(s.books.length>=NN.BOOK_MAX) return Promise.reject(new Error('You can keep '+NN.BOOK_MAX+' books of your own. Delete one first.'));
+    var name=String(o.name||'').trim().slice(0,40); if(!name) return Promise.reject(new Error('Give your book a name first.'));
+    var id=Date.now().toString(36)+s.books.length;
+    var b={id:id,name:name,hue:o.hue==null?30:o.hue,open:!!o.open,invited:(o.invited||[]).slice(0,40),made:Date.now()};
+    s.books.push(b); NN.saveState();
+    var key='bk-'+id, who=b.invited[0], p=who&&NN.PEOPLE[who];
+    chatLog[key]=[{by:'__me',algo:s.nameColorOn?s.nameColor:null,text:'I made this book. Say hi.',when:'now'}];
+    if(p) chatLog[key].push({by:who,algo:null,text:'Hi! Glad to be in here.',when:'now'});
+    return P(b); },
+  deleteBook:function(id){ var s=NN.state; s.books=(s.books||[]).filter(function(b){return b.id!==id;}); delete chatLog['bk-'+id]; NN.saveState(); return P(true); },
+  setName:function(name){ var v=String(name||'').trim().slice(0,30); if(!v) return Promise.reject(new Error('Type a name first.')); NN.state.name=v; NN.saveState(); return P(v); },
   messages:function(room){
     if(!chatLog[room]) chatLog[room]=(NN.CHAT[room]||[]).map(function(m,i){return {by:m[0],algo:m[1],text:m[2],when:NN.TIMES[(i*2+1)%NN.TIMES.length]};});
     return P(chatLog[room]); },
@@ -1811,6 +2082,8 @@ NN.leaveRoom=function(){
   S.dirtyCam=S.dirtyLight=true;
   R.cur=null; hide(r); if(NN.updateRail) NN.updateRail();
 };
+/* books or your name changed: rebuild the rooms that show them */
+NN.refreshBooks=function(){ Object.keys(R.list).forEach(function(k){ var r=R.list[k]; if(r.refreshBooks) r.refreshBooks(); }); };
 /* sheets above a room push it back a little */
 NN.rooms.sheetState=function(open){ R.sheetOpen=open; Object.keys(R.list).forEach(function(k){R.list[k].el.classList.toggle('back',open);}); };
 addEventListener('resize',function(){
@@ -1819,112 +2092,208 @@ addEventListener('resize',function(){
 })();
 
 /* ---- room_views.js ---- */
-/* Views: a library. Every view is a book. The wall of shelves is real depth: boards you can see the top
-   and underside of, a back panel far behind the books, posts with inner faces, and books with spines, tops and sides.
+/* Views: a library that fills the screen. Every view is a book.
+   - Your shelf is first: the views you joined, the books you made (group chats) and a blank book to make another.
+   - The shelves below are the rest, fun ones first. Politics and ideology live in the cupboard at the bottom.
+   - A cat sleeps on your shelf, a jar of paper slips picks a book for you, and one book a day wears a gold ribbon.
+   The wall of shelves is real depth: boards you can see the top and underside of, a back panel far behind the books,
+   posts with inner faces, and books with spines, tops and sides.
    Day is birch and sage plaster with window light. Night is dark oak with warm strip lights under every board. */
 (function(){
 'use strict';
 var NN=window.NN,el=NN.el,S=NN.scene,st=NN.state,clamp=NN.clamp,px=NN.px,plane=NN.plane,solid=NN.solid;
-var D=72, POST=16, ROWH=180, BOARD=16, GAP=1;
+var D=72, POST=16, ROWH=180, BOARD=16, GAP=1, CUPH=176;
 function rnd(n){var x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function strId(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return 1000+Math.abs(h)%6000; }
+var BLANK={id:900,slug:'__new',name:'Make a book',h:40,s:24,l:86,cat:'blank'};
+var DOOR_JOKES=['Just umbrellas.','Spare bookmarks and one sock.','Locked. The cat has the key.','Someone’s lunch from 2019.','A very quiet vacuum cleaner.','Board games. Nobody agrees on the rules.'];
+var CAT_LINES=['Purr.','The cat opens one eye, then closes it again.','Do not wake the cat. It has had a long day of being a cat.','The cat stretches, rearranges itself and goes back to sleep.'];
 
 function spec(c){
   var n=c.name.length;
   return {c:c,w:Math.round(clamp(27+Math.min(n,16)*.7+rnd(c.id)*9,29,48)),h:Math.round(clamp(106+n*4.2+rnd(c.id+3)*30,112,168)),
     bd:Math.round(D-16-rnd(c.id+7)*14),zf:-Math.round(3+rnd(c.id+11)*7),fin:c.id%3};
 }
-function bookEl(b,x,yTop,joined,lean,cat){
+/* one book. kind: view | mine | blank. A view you joined is pulled out; today's pick has a gold ribbon. */
+function bookEl(b,x,yTop,o){
   var c=b.c, hsl=function(l,s){return 'hsl('+c.h+' '+Math.min(c.s,s||54)+'% '+l+'%)';};
-  var bg=hsl(clamp(c.l-18,27,44)), bgd=hsl(clamp(c.l-34,14,30));
-  var w=b.w,h=b.h,bd=b.bd, wr=el('div','bk f'+b.fin+(joined?' out':'')); wr.dataset.slug=c.slug;
-  wr.style.cssText='left:0;top:0;transform-origin:'+(lean?w:0)+'px '+(lean?h:0)+'px;--bg:'+bg+';--bgd:'+bgd+';--w:'+w+'px;--h:'+h+'px;transform:translate3d('+px(x)+','+px(yTop)+','+px(b.zf+(joined?11:0))+')'+(lean?' rotateZ('+lean+'deg)':'');
+  var blank=o.kind==='blank';
+  var bg=blank?'#ece2c6':hsl(clamp(c.l-18,27,44)), bgd=blank?'#c4b690':hsl(clamp(c.l-34,14,30));
+  var w=b.w,h=b.h,bd=b.bd, wr=el('div','bk f'+b.fin+(o.out?' out':'')+(o.kind==='mine'?' mine':'')+(blank?' blank':'')+(o.pick?' pick':'')); wr.dataset.slug=c.slug;
+  wr.style.cssText='left:0;top:0;transform-origin:'+(o.lean?w:0)+'px '+(o.lean?h:0)+'px;--bg:'+bg+';--bgd:'+bgd+';--w:'+w+'px;--h:'+h+'px;transform:translate3d('+px(x)+','+px(yTop)+','+px(b.zf+(o.out?11:0))+')'+(o.lean?' rotateZ('+o.lean+'deg)':'');
   var fs=clamp(w*.36,9.5,13.5); fs=Math.min(fs,(h-40)/(c.name.length*.66)); fs=Math.max(8,fs);
-  var sp=plane(wr,'sp',{x:0,y:0,z:0,w:w,h:h,html:'<span style="font-size:'+fs.toFixed(1)+'px">'+esc(c.name)+'</span>'+(joined?'<i class="rib"></i>':'')});
-  sp.dataset.act='view'; sp.dataset.slug=c.slug; sp.tabIndex=0; sp.setAttribute('role','button');
-  sp.setAttribute('aria-label',c.name+', '+NN.catName(cat)+(joined?' (joined)':''));
+  var rib=o.pick?'<i class="rib gold"></i>':(o.kind==='mine'?'<i class="rib teal"></i>':'');
+  var label=(blank?'+ ':'')+esc(c.name);
+  var sp=plane(wr,'sp',{x:0,y:0,z:0,w:w,h:h,html:'<span style="font-size:'+fs.toFixed(1)+'px">'+label+'</span>'+rib});
+  sp.tabIndex=0; sp.setAttribute('role','button');
+  if(o.kind==='mine'){ sp.dataset.act='mybook'; sp.dataset.id=o.id; sp.setAttribute('aria-label',c.name+', your book, group chat'); }
+  else if(blank){ sp.dataset.act='newbook'; sp.setAttribute('aria-label','Make a book: a new group chat'); }
+  else { sp.dataset.act='view'; sp.dataset.slug=c.slug; sp.setAttribute('aria-label',c.name+', '+NN.catName(c.cat)+(o.pick?' (today’s pick)':'')); }
   plane(wr,'tp',{x:0,y:0,z:0,w:w,h:bd,rot:'rotateX(-90deg)'});
   return wr;
 }
 
 NN.rooms.builders.views=function(){
   var r=NN.makeRoom('views',{axis:'y',baseRx:2.5,label:'Views: the library',cls:'lib',skin:'book'});
-  var books=[], bounds={top:-200,bot:0};
+  var books=[], bounds={top:-200,bot:0}, cab={}, pickInfo=null, DEFAULT_MSG='The gold ribbon is today’s pick. Your joined views sit on your own shelf.';
+
+  /* what goes where */
+  function sections(){
+    var own=[];
+    st.joined.forEach(function(s){ var c=NN.bySlug[s]; if(c) own.push({b:spec(c),kind:'view',out:true}); });
+    (st.books||[]).forEach(function(bk){ var c={id:strId(bk.id),slug:'bk-'+bk.id,name:bk.name,h:bk.hue,s:56,l:52,cat:'mine'}; own.push({b:spec(c),kind:'mine',id:bk.id,out:true}); });
+    own.push({b:spec(BLANK),kind:'blank'});
+    var out=[{key:'own',label:NN.shelfTitle(),blurb:'views you joined, books you made',items:own,own:true}], pool=[];
+    NN.SHELF_ORDER.forEach(function(k){
+      var items=NN.COMMUNITIES.filter(function(q){return q[3]===k&&st.joined.indexOf(q[1])<0;}).map(function(q){ var it={b:spec(NN.bySlug[q[1]]),kind:'view'}; it.b.c.cat=k; pool.push(it); return it; });
+      if(items.length) out.push({key:k,label:NN.catName(k),blurb:NN.CAT_BLURB[k],items:items});
+    });
+    if(pool.length){ var day=Math.floor(Date.now()/864e5); pool[(day*7919)%pool.length].pick=true; }
+    return out;
+  }
 
   r.build=function(){
-    r.world.innerHTML=''; books=[];
+    r.world.innerHTML=''; books=[]; cab={}; pickInfo=null;
     var railW=document.getElementById('rail').offsetWidth||72, availW=innerWidth-railW-6;
-    var bw=Math.round(clamp(availW-8,300,820)), inner=bw-2*POST-6, x0=-inner/2;
-    /* lay the books out: each category starts a new row */
-    var rows=[];
-    NN.CATS.forEach(function(cat){
-      var row=null;
-      NN.COMMUNITIES.filter(function(q){return q[3]===cat[0];}).forEach(function(q){
-        var b=spec(NN.bySlug[q[1]]); b.cat=cat[0];
-        if(!row||row.used+b.w+GAP>inner-4){ row={cat:cat,first:!row,items:[],used:4}; rows.push(row); }
-        row.items.push(b); row.used+=b.w+GAP;
+    var bw=Math.round(Math.max(300,availW)), inner=bw-2*POST-6, x0=-inner/2;
+
+    /* lay the books out. Your shelf gets its own rows; the other categories run on, one after another, each with a name plate. */
+    var secs=sections(), rows=[], row=null;
+    function newRow(own){ row={items:[],plates:[],used:6,own:!!own}; rows.push(row); }
+    secs.forEach(function(sec,si){
+      var first=true;
+      row=null;
+      if(si>0 && rows.length && !rows[rows.length-1].own) row=rows[rows.length-1];
+      sec.items.forEach(function(it){
+        var b=it.b, gapX=(first&&row&&row.items.length)?12:0, wrapped=false;
+        if(!row||row.used+gapX+b.w+GAP>inner-6){ newRow(sec.own); wrapped=true; gapX=0; }
+        row.used+=gapX;
+        if(first||wrapped) row.plates.push({x:row.used,label:sec.label,blurb:first?sec.blurb:null,own:sec.own});
+        it.x=row.used; row.items.push(it); row.used+=b.w+GAP; first=false;
       });
     });
-    var H=rows.length*ROWH, wd=Math.max(2400,bw+1600);
+    /* a cat and a jar need room on your shelf; if it is full, they get a shelf of their own */
+    var lastOwn=null; rows.forEach(function(rw){ if(rw.own) lastOwn=rw; });
+    if(inner-lastOwn.used<150){ var extra={items:[],plates:[],used:6,own:true}; rows.splice(rows.indexOf(lastOwn)+1,0,extra); lastOwn=extra; }
+    lastOwn.fun=true;
+
+    var H=rows.length*ROWH, H2=H+CUPH, wd=Math.max(2400,bw+1600);
     /* the room behind the shelves */
-    plane(r.world,'wall',{x:-wd/2,y:-640,z:-D-46,w:wd,h:H+1700});
-    plane(r.world,'back',{x:-bw/2+POST,y:-34,z:-D,w:bw-2*POST,h:H+34,css:'--rows:'+ROWH+'px'});
+    plane(r.world,'wall',{x:-wd/2,y:-640,z:-D-46,w:wd,h:H2+1700});
+    plane(r.world,'back',{x:-bw/2+POST,y:-34,z:-D,w:bw-2*POST,h:H2+34,css:'--rows:'+ROWH+'px'});
     /* posts: front, inner face, and a little moulding */
-    solid(r.world,-bw/2,-34,0,POST,H+34+46,D,{front:true,right:true},'post');
-    solid(r.world,bw/2-POST,-34,0,POST,H+34+46,D,{front:true,left:true},'post');
-    /* crown moulding and base */
+    solid(r.world,-bw/2,-34,0,POST,H2+34+46,D,{front:true,right:true},'post');
+    solid(r.world,bw/2-POST,-34,0,POST,H2+34+46,D,{front:true,left:true},'post');
+    /* crown moulding and base; the name plate is brass on the crown */
     solid(r.world,-bw/2-10,-40,16,bw+20,16,D+16,{front:true,bottom:true},'crown');
     solid(r.world,-bw/2-4,-26,8,bw+8,26,D+8,{front:true,bottom:true},'crown2');
-    solid(r.world,-bw/2-6,H,10,bw+12,46,D+10,{front:true,top:true},'plinth');
+    var title=NN.libraryTitle(), pw=Math.round(clamp(title.length*10.5+64,150,bw-70));
+    plane(r.world,'nameplate',{x:-pw/2,y:-23,z:9.4,w:pw,h:20,html:'<span>'+esc(title)+'</span>'});
+    solid(r.world,-bw/2-6,H2,10,bw+12,46,D+10,{front:true,top:true},'plinth');
     /* rug and floor in front of the case */
-    plane(r.world,'floor',{x:-wd/2,y:H+46,z:10,w:wd,h:900,rot:'rotateX(90deg)'});
-    plane(r.world,'rug',{x:-bw/2-30,y:H+46,z:60,w:bw+60,h:520,rot:'rotateX(90deg)'});
-    /* boards, strip lights, books */
-    rows.forEach(function(row,ri){
-      var rowTop=ri*ROWH, boardTop=rowTop+ROWH-BOARD, x=x0;
-      var bd=solid(r.world,-bw/2+POST-1,boardTop,0,bw-2*POST+2,BOARD,D,{front:true,top:true,bottom:true},'board');
+    plane(r.world,'floor',{x:-wd/2,y:H2+46,z:10,w:wd,h:900,rot:'rotateX(90deg)'});
+    plane(r.world,'rug',{x:-bw/2-30,y:H2+46,z:60,w:bw+60,h:520,rot:'rotateX(90deg)'});
+
+    /* boards, strip lights, books, plates and the things that sit on the shelves */
+    rows.forEach(function(rw,ri){
+      var rowTop=ri*ROWH, boardTop=rowTop+ROWH-BOARD;
+      solid(r.world,-bw/2+POST-1,boardTop,0,bw-2*POST+2,BOARD,D,{front:true,top:true,bottom:true},'board');
       plane(r.world,'strip',{x:-bw/2+POST,y:rowTop,z:1,w:bw-2*POST,h:74});
-      if(row.first){
-        var pl=plane(r.world,'plate',{x:-bw/2+POST+8,y:boardTop+2,z:2,w:0,h:12,html:'<span>'+esc(row.cat[1])+'</span>'}); pl.style.width='auto';
-      }
-      var n=row.items.length, left=inner-row.used+4, leanLast=left>=26&&left<48;
-      row.items.forEach(function(b,i){
-        var joined=st.joined.indexOf(b.c.slug)>=0, lean=(i===n-1&&leanLast)?7:0;
-        var wr=bookEl(b,x,boardTop-b.h,joined,lean,row.cat[0]); r.world.appendChild(wr); books.push({b:b,el:wr,row:ri});
-        x+=b.w+GAP;
+      rw.plates.forEach(function(p){
+        var txt=esc(p.label)+(p.blurb?' <em>· '+esc(p.blurb)+'</em>':'');
+        var pl=plane(r.world,'plate'+(p.own?' own':''),{x:x0+p.x,y:boardTop+2,z:2,w:0,h:12,html:'<span>'+txt+'</span>'}); pl.style.width='auto';
       });
-      if(left>=70) decor(r.world,['globe','plant','stack','frame','clock'][ri%5],x+Math.min(left/2,46),boardTop,ri);
+      var n=rw.items.length, left=inner-rw.used, leanLast=!rw.own&&left>=26&&left<48;
+      rw.items.forEach(function(it,i){
+        var lean=(i===n-1&&leanLast)?7:0;
+        var wr=bookEl(it.b,x0+it.x,boardTop-it.b.h,{kind:it.kind,out:it.out,pick:it.pick,lean:lean,id:it.id});
+        r.world.appendChild(wr); books.push({b:it.b,el:wr,row:ri,kind:it.kind,pick:it.pick}); if(it.pick) pickInfo={it:it,row:ri};
+      });
+      var cx=x0+rw.used+8;
+      if(rw.fun){
+        /* the jar and the cat sit at the far end of your shelf */
+        decor(r.world,'cat',x0+inner-52,boardTop,ri);
+        decor(r.world,'jar',x0+inner-128,boardTop,ri);
+        if(left>300) for(var k=0;k<Math.min(3,Math.floor((left-260)/100));k++) decor(r.world,['plant','frame','stack'][(ri+k)%3],cx+34+k*96,boardTop,ri+k);
+      } else if(left>=70){
+        var cnt=Math.min(5,Math.floor((left-10)/92));
+        for(var k2=0;k2<cnt;k2++) decor(r.world,['globe','plant','stack','frame','clock'][(ri+k2)%5],cx+36+k2*92,boardTop,ri+k2);
+      }
     });
-    /* a hanging catalogue card is the search */
-    var sw=Math.min(bw-30,380), sg=el('div','sign'); sg.dataset.nopan='1';
-    sg.innerHTML='<b>Views</b><input type="search" placeholder="Search views" aria-label="Search views" autocomplete="off"><p class="smsg" aria-live="polite">Pulled-out books are the views you have joined.</p>';
-    var s3=plane(r.world,'signp',{x:-sw/2,y:-218,z:26,w:sw,h:112}); s3.appendChild(sg);
-    [-sw/2+22,sw/2-22].forEach(function(cx){ plane(r.world,'chain',{x:cx,y:-760,z:26,w:2,h:544}); });
+
+    /* the cupboard at the bottom: politics and ideology, kept in one place. The other doors are just doors. */
+    var cy=H, cin=inner, nd=clamp(Math.round(cin/170),2,10), dg=7, dw=(cin-(nd+1)*dg)/nd, dh=CUPH-30;
+    plane(r.world,'cupbody',{x:-bw/2+POST,y:cy,z:0,w:bw-2*POST,h:CUPH});
+    for(var d=0;d<nd;d++){
+      var dx=-cin/2+dg+d*(dw+dg), isCab=d===0;
+      plane(r.world,'cupin',{x:dx,y:cy+15,z:3,w:dw,h:dh});
+      var dr=plane(r.world,'cdoor'+(isCab?' cab':''),{x:dx,y:cy+15,z:7,w:dw,h:dh,html:isCab?'<span class="cplate"><b>Debates</b><i>and politics</i></span>':''});
+      dr.dataset.act=isCab?'cab':'door'; dr.tabIndex=0; dr.setAttribute('role','button');
+      dr.setAttribute('aria-label',isCab?'Open the cupboard: debates and politics':'A cupboard door');
+      if(isCab) cab.door=dr;
+      NN.lathe(dr,dw-15,dh/2,3,[[5.4,0,'radial-gradient(circle at 36% 30%,#fff3b8,#c9a54a 55%,#7a5a1a)'],[3.4,2.6,'radial-gradient(circle at 36% 30%,#fff3b8,#c9a54a 60%)']]);
+    }
+    cab.row=H+CUPH/2-40;
+
+    /* a hanging catalogue card is the search, and it also points at today's pick */
+    var sw=Math.min(bw-30,400), sg=el('div','sign'); sg.dataset.nopan='1';
+    sg.innerHTML='<b>Find a book</b><input type="search" placeholder="Search views" aria-label="Search views" autocomplete="off"><p class="smsg" aria-live="polite">'+DEFAULT_MSG+'</p>'+
+      (pickInfo?'<button type="button" class="pickbtn">Today’s pick: <u>'+esc(pickInfo.it.b.c.name)+'</u></button>':'');
+    var s3=plane(r.world,'signp',{x:-sw/2,y:-262,z:26,w:sw,h:146}); s3.appendChild(sg);
+    [-sw/2+22,sw/2-22].forEach(function(cx2){ plane(r.world,'chain',{x:cx2,y:-780,z:26,w:2,h:520}); });
     /* light falling across everything */
-    r.veil=plane(r.world,'veil',{x:-wd/2,y:-640,z:70,w:wd,h:H+1700});
-    r.bw=bw; r.H=H; r.rows=rows;
-    var input=sg.querySelector('input'), msg=sg.querySelector('.smsg');
+    r.veil=plane(r.world,'veil',{x:-wd/2,y:-640,z:70,w:wd,h:H2+1700});
+    r.bw=bw; r.H=H2; r.rows=rows;
+    var input=sg.querySelector('input'), msg=sg.querySelector('.smsg'); r.msg=msg;
     input.addEventListener('input',function(){ search(input.value,msg); });
-    var viewH=innerHeight; bounds.top=-260; bounds.bot=H+46+300;
+    var pb=sg.querySelector('.pickbtn');
+    if(pb) pb.addEventListener('click',function(){ goTo(pickInfo.row,books.filter(function(o){return o.pick;})[0]); });
+    var viewH=innerHeight; bounds.top=-290; bounds.bot=H2+46+300;
     r.setBounds(0,0,bounds.top+viewH/2-6,Math.max(bounds.top+viewH/2-6,bounds.bot-viewH/2));
     if(!r._init){ r._init=true; r.pan.y=r.pan.minY; } r.panTo(0,r.pan.y);
     r.onTheme(NN.isDay());
   };
 
+  function flash(o){ if(!o) return; o.el.classList.remove('flash'); void o.el.offsetWidth; o.el.classList.add('flash'); setTimeout(function(){o.el.classList.remove('flash');},1800); }
+  function goTo(row,o){ r.glide=row*ROWH+ROWH/2-40; flash(o); }
+
   function search(q,msg){
     var v=(q||'').toLowerCase().trim(), hits={}, viaAlias=[];
+    function nameHit(c){return c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0;}
     if(v){
-      books.forEach(function(o){var c=o.b.c; if(c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0) hits[c.slug]=1;});
+      NN.COMMUNITIES.forEach(function(q2){ var c=NN.bySlug[q2[1]]; if(nameHit(c)) hits[c.slug]=1; });
+      books.forEach(function(o){ if(o.kind!=='view'&&o.b.c.name.toLowerCase().indexOf(v)>=0) hits[o.b.c.slug]=1; });
       NN.ALIASES.forEach(function(a){ if(a[0].indexOf(v)>=0||v.indexOf(a[0])>=0){ if(!hits[a[1]]) hits[a[1]]=2; viaAlias.push([a[2],a[1],a[0]]); } });
     }
-    var first=null;
-    books.forEach(function(o){ var on=!v||hits[o.b.c.slug]; o.el.classList.toggle('dim',!on); if(v&&on&&first==null) first=o; });
+    var first=null, shown=0;
+    books.forEach(function(o){ var on=!v||hits[o.b.c.slug]; o.el.classList.toggle('dim',!on); if(v&&on){ shown++; if(first==null) first=o; } });
+    var inCab=Object.keys(hits).filter(function(sl){ var c=NN.bySlug[sl]; return c&&NN.CAB.indexOf(c.cat)>=0&&st.joined.indexOf(sl)<0; }).length;
+    if(cab.door) cab.door.classList.toggle('glow',!!v&&inCab>0);
     var seen={},names=[]; viaAlias.sort(function(x,y){return x[0]-y[0];}).forEach(function(a){if(!seen[a[1]]){seen[a[1]]=1;names.push(NN.bySlug[a[1]].name);}});
-    msg.textContent=!v?'Pulled-out books are the views you have joined.':names.length?'“'+q.trim()+'” is also searched under '+names.join(', ')+'.':(Object.keys(hits).length?Object.keys(hits).length+' found.':'Nothing matches. Try a broader word.');
-    if(first) r.glide=first.row*ROWH+ROWH/2-40;
+    var tail=inCab?(shown?' ':'')+inCab+' in the cupboard at the bottom (debates and politics).':'';
+    msg.textContent=!v?DEFAULT_MSG:names.length?'“'+q.trim()+'” is also searched under '+names.join(', ')+'.'+(inCab?' '+tail:''):((shown+inCab)?(shown?shown+' found.':'')+tail:'Nothing matches. Try a broader word.');
+    if(first) r.glide=first.row*ROWH+ROWH/2-40; else if(v&&inCab) r.glide=cab.row;
   }
 
-  r.act=function(t){ if(t.dataset.act==='view') NN.openAlgorithm(t.dataset.slug); };
+  function luckyDip(){
+    var pool=books.filter(function(o){ return o.kind==='view'&&st.joined.indexOf(o.b.c.slug)<0; });
+    if(!pool.length){ NN.toast('You have joined every book on these shelves. Impressive.'); return; }
+    var o=pool[Math.floor(Math.random()*pool.length)];
+    r.glide=o.row*ROWH+ROWH/2-40; flash(o); NN.toast('Lucky dip: '+o.b.c.name);
+    setTimeout(function(){ if(NN.rooms.cur===r) NN.openAlgorithm(o.b.c.slug); },900);
+  }
+  function wiggle(node,cls,ms){ node.classList.add(cls); setTimeout(function(){ node.classList.remove(cls); },ms); }
+  r.act=function(t){
+    var a=t.dataset.act;
+    if(a==='view') NN.openAlgorithm(t.dataset.slug);
+    else if(a==='mybook') NN.openRoom('bk-'+t.dataset.id);
+    else if(a==='newbook') NN.openMakeBook(function(){ r.refreshJoined(); r.glide=r.pan.minY; });
+    else if(a==='cab'){ wiggle(t,'ajar',1500); NN.openCabinet(); }
+    else if(a==='door'){ wiggle(t,'jig',700); NN.toast(DOOR_JOKES[Math.floor(Math.random()*DOOR_JOKES.length)]); }
+    else if(a==='cat'){ var g=t.closest('.dec'); if(g) wiggle(g,'purr',1400); NN.toast(CAT_LINES[Math.floor(Math.random()*CAT_LINES.length)]); }
+    else if(a==='dip'){ var j=t.closest('.dec'); if(j) wiggle(j,'shake',600); luckyDip(); }
+  };
   r.el.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act){ e.preventDefault(); r.act(e.target); } });
   r.tick=function(dt){
     if(r.glide!=null){ var d=r.glide-r.pan.y; if(Math.abs(d)<2){ r.panTo(0,r.glide); r.glide=null; } else r.panTo(0,r.pan.y+d*(1-Math.exp(-dt*7))); }
@@ -1932,12 +2301,14 @@ NN.rooms.builders.views=function(){
   r.resize=function(){ var y=r.pan.y; r.build(); r.panTo(0,y); };
   r.resizeIfNeeded=function(){ if(r.stale){ r.stale=false; r.resize(); } };
   r.refreshJoined=function(){ var y=r.pan.y; r.build(); r.panTo(0,y); };
+  r.refreshBooks=function(){ r.refreshJoined(); };
   r.enter=function(){ r.refreshJoinedIfChanged(); };
-  var lastJoined=st.joined.join('|');
-  r.refreshJoinedIfChanged=function(){ var j=st.joined.join('|'); if(j!==lastJoined){ lastJoined=j; r.refreshJoined(); } };
+  function key(){ return st.joined.join('|')+'#'+(st.books||[]).map(function(b){return b.id+b.name+b.hue;}).join('|')+'#'+st.name; }
+  var lastKey=key();
+  r.refreshJoinedIfChanged=function(){ var k=key(); if(k!==lastKey){ lastKey=k; r.refreshJoined(); } };
   r.onTheme=function(day){
     if(!r.veil) return;
-    var rows=r.rows||[], bgs=[];
+    var bgs=[];
     if(day){
       bgs.push('linear-gradient(112deg,rgba(255,248,222,0) 0 12%,rgba(255,248,222,.17) 12% 30%,rgba(255,248,222,0) 30% 36%,rgba(255,248,222,.13) 36% 50%,rgba(255,248,222,0) 50% 100%)');
       bgs.push('linear-gradient(180deg,rgba(255,252,240,.10),rgba(255,252,240,0) 40%)');
@@ -1956,6 +2327,7 @@ NN.rooms.builders.views=function(){
 function decor(parent,kind,x,y,seed){
   var g=el('div','dec '+kind); g.style.cssText='position:absolute;left:0;top:0;transform-style:preserve-3d;transform:translate3d('+px(x)+','+px(y)+',-26px)'; parent.appendChild(g);
   var L=NN.lathe, f=NN.plane;
+  function act(node,a,label){ node.dataset.act=a; node.tabIndex=0; node.setAttribute('role','button'); node.setAttribute('aria-label',label); }
   if(kind==='globe'){
     var R=24, slices=[];
     for(var i=-4;i<=4;i++){ var z=i*R/4.4, rr=Math.sqrt(Math.max(4,R*R-z*z)); slices.push([rr,z,'radial-gradient(circle at 36% 32%,rgba(255,255,255,.55),rgba(255,255,255,0) 34%),radial-gradient(circle at 60% 58%,#7a9b5a 0 14%,transparent 15%),radial-gradient(circle at 30% 64%,#8aa464 0 10%,transparent 11%),radial-gradient(circle at 70% 28%,#a9b37a 0 9%,transparent 10%),linear-gradient(160deg,#3d78a6,#1f4a72)']); }
@@ -1980,6 +2352,28 @@ function decor(parent,kind,x,y,seed){
     L(g,0,-26,0,[[24,-9,'#8a6a2c'],[24,-5,'#b99443'],[24,0,'radial-gradient(circle,#f6efe0 0 66%,#b99443 68%)']]);
     f(g,'chand',{x:-1,y:-26-14,z:2,w:2,h:14,rot:'rotateZ(18deg)',css:'background:#222;transform-origin:50% 100%'});
     f(g,'chand2',{x:-1,y:-26-10,z:3,w:2,h:10,rot:'rotateZ(-70deg)',css:'background:#222;transform-origin:50% 100%'});
+  } else if(kind==='cat'){
+    /* a marmalade cat asleep on the board. Five thin copies of the same picture give it a body you can see the side of. */
+    var svg='<svg viewBox="0 0 92 50" width="92" height="50" aria-hidden="true">'+
+      '<path d="M82 46C94 44 94 28 84 26" fill="none" stroke="#d98a30" stroke-width="6" stroke-linecap="round"/>'+
+      '<g class="cbody"><path d="M6 48C3 28 20 14 44 14C68 14 84 26 86 48Z" fill="#e0922f"/>'+
+      '<path d="M30 17C34 24 34 32 30 40M44 15C49 24 49 34 44 42M58 17C63 25 62 33 58 41" fill="none" stroke="#b86f1e" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="24" cy="30" r="15" fill="#e8a040"/><path d="M12 22L14 6L25 17ZM26 17L35 6L38 23Z" fill="#e8a040"/><path d="M15 12L16 9L20 14ZM30 14L34 10L34 16Z" fill="#f2a8a0"/>'+
+      '<path d="M15 30Q19 34 23 30M27 30Q31 34 35 30" fill="none" stroke="#5a3410" stroke-width="1.7" stroke-linecap="round"/><path d="M23 35L26 35L24.5 37Z" fill="#d2706a"/></g></svg>';
+    for(var c=4;c>=0;c--){
+      var layer=f(g,'catl',{x:-46,y:-50,z:-c*3,w:92,h:50,html:svg,css:'filter:brightness('+(c?(.5+.09*(4-c)).toFixed(2):1)+')'});
+      if(!c) act(layer,'cat','The library cat, asleep. Tap to say hello.');
+    }
+    f(g,'catsh',{x:-46,y:-3,z:-14,w:92,h:6,css:'background:radial-gradient(ellipse,rgba(0,0,0,.5),rgba(0,0,0,0) 70%)'});
+  } else if(kind==='jar'){
+    /* a jar of paper slips: tap it and it picks a book you have not joined */
+    var slips=[]; for(var s=0;s<16;s++){ var hh=Math.round(rnd(seed*3+s)*360); slips.push('linear-gradient(hsl('+hh+' 70% 62%),hsl('+hh+' 70% 62%)) '+Math.round(3+rnd(s*5+seed)*28)+'px '+Math.round(20+rnd(s*9+seed)*26)+'px/9px 4px no-repeat'); }
+    var glass=slips.join(',')+',linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 28%,rgba(255,255,255,.1) 72%,rgba(255,255,255,.42)),rgba(160,200,215,.18)';
+    var jar=solid(g,-20,-52,0,40,52,34,{front:glass,left:'rgba(190,225,235,.28)',right:'rgba(190,225,235,.22)',top:'rgba(255,255,255,.12)'},'jarg');
+    act(jar.front,'dip','A jar of paper slips. Tap it to be handed a book you have not joined.');
+    solid(g,-22,-62,2,44,10,38,{front:'linear-gradient(180deg,#f3d98a,#b88f3a 55%,#7a5a1a)',top:'linear-gradient(90deg,#8a6a2c,#e2c36a,#8a6a2c)'},'jarlid');
+    f(g,'jarlabel',{x:-15,y:-30,z:1,w:30,h:19,html:'<b>Surprise</b><i>me</i>'});
+    f(g,'jarsh',{x:-24,y:-3,z:-18,w:48,h:6,css:'background:radial-gradient(ellipse,rgba(0,0,0,.45),rgba(0,0,0,0) 70%)'});
   }
 }
 })();
@@ -2070,7 +2464,7 @@ NN.rooms.builders.chat=function(){
       rooms.forEach(function(rm,i){
         var rr2=Math.floor(i/cols), cc=i%cols, x0=P+cc*(cw+DT), y0=GH+rr2*(rh+BT);
         var ew=Math.round(cw-18), eh=Math.round(Math.min(rh-8,ew*1.3)), ex=x0+(cw-ew)/2, ey=y0+rh-eh;
-        var col=rm.algo?NN.colorOf(rm.algo).css:(rm.adult?'hsl(350 58% 30%)':'hsl(214 22% 38%)');
+        var col=rm.algo?NN.colorOf(rm.algo).css:(rm.mine?'hsl('+rm.hue+' 52% 34%)':(rm.adult?'hsl(350 58% 30%)':'hsl(214 22% 38%)'));
         // an older letter tucked in behind, for depth
         if(rnd(i+2)>.35) plane(g,'env ghost',{x:ex+(rnd(i)-.5)*8,y:ey+5,z:-Dd+22,w:ew,h:eh-5,rot:'rotateZ('+((rnd(i+9)-.5)*8).toFixed(1)+'deg)',css:'transform-origin:50% 100%'});
         var e=plane(g,'env'+(rm.online>=50?' air':''),{x:ex,y:ey,z:-26,w:ew,h:eh,rot:'rotateZ('+((rnd(i+4)-.5)*5).toFixed(1)+'deg)',css:'transform-origin:50% 100%;--c:'+col,
@@ -2156,6 +2550,10 @@ NN.rooms.builders.chat=function(){
   r.resize=function(){ var x=r.pan.x,y=r.pan.y; r.build(); r.panTo(x,y); };
   r.resizeIfNeeded=function(){ if(r.stale){ r.stale=false; r.resize(); } };
   r.org={};
+  function key(){ return st.joined.join('|')+'#'+(st.books||[]).map(function(b){return b.id+b.name+b.hue;}).join('|'); }
+  var lastKey=key();
+  r.refreshBooks=function(){ lastKey=key(); r.resize(); };
+  r.enter=function(){ if(key()!==lastKey) r.refreshBooks(); };
   r.build();
   NN.particles(r,{n:36,day:[255,250,236,.5],night:[255,214,150,.8],vy:-.004,vx:.003});
   return r;
@@ -2535,6 +2933,9 @@ function ui(r){
     body.appendChild(me);
     var th=THEMES.filter(function(t){return t[0]===(st.theme||'auto');})[0];
     group(body,[
+      row({icon:'tag',color:'#7a8bd0',label:'Your name',value:st.name,go:rename})
+    ]);
+    group(body,[
       row({icon:'sun',color:'#e0a02a',label:'Appearance',value:th[1],go:appearance}),
       row({icon:'phone',color:'#4a7fd4',label:'Screen style',value:modeName(st.mode),go:screenStyle})
     ]);
@@ -2548,6 +2949,13 @@ function ui(r){
     ]);
     var f=el('p','pnote pfoot'); f.textContent='Everything here is saved on this device for now.'; body.appendChild(f);
   }
+  function rename(){ open('Your name',function(b){
+    var f=el('input','pfield'); f.type='text'; f.maxLength=30; f.value=st.name==='You'?'':st.name; f.placeholder='Your name'; f.setAttribute('aria-label','Your name'); b.appendChild(f);
+    var s=el('button','pbtn2'); s.type='button'; s.textContent='Save name';
+    s.addEventListener('click',function(){ NN.api.setName(f.value).then(function(v){ NN.toast('Hello, '+v+'. Your library has your name on it now.'); NN.refreshBooks&&NN.refreshBooks(); back(); }).catch(function(e){NN.toast(e.message);}); });
+    b.appendChild(s);
+    var n=el('p','pnote'); n.textContent='Your library and your shelf carry this name. Your @username stays as it is.'; b.appendChild(n);
+  }); }
   function appearance(){ open('Appearance',function(b){
     radios(b,THEMES,st.theme||'auto',function(v){ st.theme=v; NN.saveState(); NN.applyTheme(); },'Day and night change every room: the wood, the light and the weather.');
   }); }
@@ -2641,6 +3049,8 @@ function openSheet(spec){
   if(spec.footer) sh.appendChild(spec.footer(sh));
   host.appendChild(sh); stack.push(sh);
   document.body.classList.add('sheets-open'); S.pushTarget=-150; if(NN.rooms&&NN.rooms.sheetState) NN.rooms.sheetState(true);
+  /* a tap in a room opens this sheet on pointer-up; the click that follows must not land on a button that just slid under the finger */
+  sh.classList.add('fresh'); setTimeout(function(){sh.classList.remove('fresh');},420);
   setTimeout(function(){sh.classList.remove('enter');},30);
   layout(); updateRail(); try{h2.focus({preventScroll:true});}catch(e){}
   return sh;
@@ -2737,29 +3147,98 @@ NN.CATS=CATS;
 NN.catName=function(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][1];return k;};
 function spineFs(n){return n<=9?13:n<=13?11.5:n<=16?10.5:9.5;}
 NN.openAlgorithms=NN.openViews=function(){
-  openSheet({key:'views',root:'views',title:'Views',sub:'Pick a spine to open it. Pulled-out books are the ones you have joined.',build:function(body){
+  openSheet({key:'views',root:'views',title:'Views',sub:'Pick a spine to open it. Your own shelf is on top.',build:function(body){
     var q=el('input','field'); q.type='search'; q.placeholder='Search views'; q.setAttribute('aria-label','Search views'); body.appendChild(q);
     var msg=el('p','muted'); msg.style.margin='8px 0 0'; msg.setAttribute('aria-live','polite'); body.appendChild(msg);
     var spines=[];
-    CATS.forEach(function(cat){
-      h3(body,cat[1]); var shelf=el('div','shelf'); body.appendChild(shelf);
-      NN.COMMUNITIES.filter(function(r){return r[3]===cat[0];}).forEach(function(r){
-        var c=NN.bySlug[r[1]], b=el('button','spine'+(st.joined.indexOf(c.slug)>=0?' joined':'')); b.type='button';
-        b.style.setProperty('--sh',(124+((c.id*37)%34))+'px'); b.style.setProperty('--bg','hsl('+c.h+' '+Math.min(c.s,68)+'% '+Math.max(30,c.l-14)+'%)'); b.style.setProperty('--fs',spineFs(c.name.length)+'px');
-        b.innerHTML='<span>'+esc(c.name)+'</span>'; b.setAttribute('aria-label',c.name+(st.joined.indexOf(c.slug)>=0?' (joined)':''));
-        b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); shelf.appendChild(b); spines.push([c,b]);
-      });
+    function spine(c,shelf){
+      var b=el('button','spine'+(st.joined.indexOf(c.slug)>=0?' joined':'')); b.type='button';
+      b.style.setProperty('--sh',(124+((c.id*37)%34))+'px'); b.style.setProperty('--bg','hsl('+c.h+' '+Math.min(c.s,68)+'% '+Math.max(30,c.l-14)+'%)'); b.style.setProperty('--fs',spineFs(c.name.length)+'px');
+      b.innerHTML='<span>'+esc(c.name)+'</span>'; b.setAttribute('aria-label',c.name+(st.joined.indexOf(c.slug)>=0?' (joined)':''));
+      b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); shelf.appendChild(b); spines.push([c,b]);
+    }
+    /* your shelf: joined views, books you made, and a blank book to make another */
+    h3(body,NN.shelfTitle()); var mine=el('div','shelf'); body.appendChild(mine);
+    st.joined.forEach(function(s2){ var c=NN.bySlug[s2]; if(c) spine(c,mine); });
+    (st.books||[]).forEach(function(bk){
+      var b=el('button','spine joined'); b.type='button'; b.style.setProperty('--sh','150px'); b.style.setProperty('--bg','hsl('+bk.hue+' 56% 34%)'); b.style.setProperty('--fs',spineFs(bk.name.length)+'px');
+      b.innerHTML='<span>'+esc(bk.name)+'</span>'; b.setAttribute('aria-label',bk.name+', your book, group chat');
+      b.addEventListener('click',function(){NN.openRoom('bk-'+bk.id);}); mine.appendChild(b);
     });
+    var plus=el('button','spine blank'); plus.type='button'; plus.style.setProperty('--sh','150px'); plus.style.setProperty('--fs','12px'); plus.innerHTML='<span>+ Make a book</span>';
+    plus.setAttribute('aria-label','Make a book: a new group chat');
+    plus.addEventListener('click',function(){ NN.openMakeBook(function(){ closeAll(); NN.openViews(); }); }); mine.appendChild(plus);
+    NN.SHELF_ORDER.forEach(function(k){
+      var list=NN.COMMUNITIES.filter(function(r){return r[3]===k&&st.joined.indexOf(r[1])<0;}); if(!list.length) return;
+      h3(body,NN.catName(k)); var shelf=el('div','shelf'); body.appendChild(shelf);
+      list.forEach(function(r){ spine(NN.bySlug[r[1]],shelf); });
+    });
+    var cabN=NN.COMMUNITIES.filter(function(r){return NN.CAB.indexOf(r[3])>=0;}).length;
+    var cb=el('button','rrow'); cb.type='button'; cb.style.setProperty('--c','#8a6a3a'); cb.style.marginTop='18px';
+    cb.innerHTML='<span><b>Debates and politics</b><small>'+cabN+' views in the cupboard at the bottom</small></span><span class="meta">Open</span>';
+    cb.addEventListener('click',function(){NN.openCabinet();}); body.appendChild(cb);
     q.addEventListener('input',function(){
       var v=q.value.toLowerCase().trim(), hits={}, viaAlias=[];
+      function nameHit(c){return c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0;}
       if(v){
-        spines.forEach(function(s){var c=s[0]; if(c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0) hits[c.slug]=1;});
+        NN.COMMUNITIES.forEach(function(r){var c=NN.bySlug[r[1]]; if(nameHit(c)) hits[c.slug]=1;});
         NN.ALIASES.forEach(function(a){ if(a[0].indexOf(v)>=0||v.indexOf(a[0])>=0){ if(!hits[a[1]]) {hits[a[1]]=2; } viaAlias.push([a[2],a[1],a[0]]); } });
       }
-      spines.forEach(function(s){s[1].classList.toggle('dim',!!v&&!hits[s[0].slug]);});
+      spines.forEach(function(s2){s2[1].classList.toggle('dim',!!v&&!hits[s2[0].slug]);});
+      var inCab=Object.keys(hits).filter(function(sl){var c=NN.bySlug[sl];return c&&NN.CAB.indexOf(c.cat)>=0&&st.joined.indexOf(sl)<0;}).length;
+      cb.classList.toggle('hit',!!v&&inCab>0);
       var seen={},names=[]; viaAlias.sort(function(x,y){return x[0]-y[0];}).forEach(function(a){if(!seen[a[1]]){seen[a[1]]=1;names.push(NN.bySlug[a[1]].name);}});
-      msg.textContent=!v?'':names.length?'“'+q.value.trim()+'” is also searched under '+names.join(', ')+'.':(Object.keys(hits).length?Object.keys(hits).length+' found.':'Nothing matches. Try a broader word.');
+      var n=Object.keys(hits).length;
+      msg.textContent=!v?'':names.length?'“'+q.value.trim()+'” is also searched under '+names.join(', ')+'.'+(inCab?' '+inCab+' of them in the cupboard.':''):(n?n+' found'+(inCab?', '+inCab+' in the cupboard (Debates and politics).':'.'):'Nothing matches. Try a broader word.');
     });
+  }});
+};
+NN.shelfTitle=function(){ var n=(st.name||'').trim(); return (!n||n==='You')?'Your shelf':n+'’s shelf'; };
+NN.libraryTitle=function(){ var n=(st.name||'').trim(); return (!n||n==='You')?'Your library':n+'’s library'; };
+
+/* the cupboard at the bottom of the library: politics and ideology, kept in one place so they do not crowd the shelves */
+NN.openCabinet=function(){
+  openSheet({key:'cabinet',title:'Debates and politics',sub:'The cupboard at the bottom of the library',build:function(body){
+    para(body,'Political and ideological views live in here so they do not take over the shelves. Open any of them like any other book. Views you join move to your own shelf.','muted');
+    NN.CAB.forEach(function(k){
+      h3(body,NN.catName(k));
+      NN.COMMUNITIES.filter(function(r){return r[3]===k;}).forEach(function(r){
+        var c=NN.bySlug[r[1]], joined=st.joined.indexOf(c.slug)>=0, b=el('button','rrow'); b.type='button'; b.style.setProperty('--c',c.css);
+        b.innerHTML='<span><b>'+esc(c.name)+'</b><small>'+NN.members(c).toLocaleString('en-US')+' members</small></span><span class="meta">'+(joined?'Joined':'')+'</span>';
+        b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); body.appendChild(b);
+      });
+    });
+  }});
+};
+
+/* make a book: a group chat. It sits on your shelf and comes to Chat as a letter. */
+var HUES=[8,32,52,140,190,225,280,325];
+NN.openMakeBook=function(onMade){
+  var hue=HUES[Math.floor(Math.random()*HUES.length)], open=false, invited={}, name='', inp;
+  openSheet({key:'makebook',title:'Make a book',sub:'A book is a group chat. It goes on your shelf and into Chat as a letter.',build:function(body){
+    var cover=el('div','cover'); cover.style.height='108px'; cover.innerHTML='<span></span>'; body.appendChild(cover); var cs=cover.querySelector('span');
+    function paint(){ cover.style.setProperty('--bg','hsl('+hue+' 56% 34%)'); cs.textContent=name||'Your title'; cover.style.opacity=name?'1':'.82'; }
+    h3(body,'Name'); inp=el('input','field'); inp.type='text'; inp.maxLength=40; inp.placeholder='Name your book'; inp.setAttribute('aria-label','Book name'); body.appendChild(inp);
+    inp.addEventListener('input',function(){name=inp.value.trim();paint();});
+    h3(body,'Cover'); var sws=el('div','swatches'); sws.setAttribute('role','radiogroup'); body.appendChild(sws);
+    HUES.forEach(function(h,i){ var b=el('button','swatch'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-label','Cover color '+(i+1)); b.style.setProperty('--sw','hsl('+h+' 56% 40%)');
+      b.setAttribute('aria-checked',h===hue?'true':'false'); b.addEventListener('click',function(){hue=h;[].forEach.call(sws.children,function(x){x.setAttribute('aria-checked',x===b?'true':'false');});paint();}); sws.appendChild(b); });
+    h3(body,'Who can open it'); var seg=el('div','seg'); seg.setAttribute('role','tablist'); body.appendChild(seg);
+    [['inv','Invite only'],['open','Anyone can join']].forEach(function(t){ var b=el('button'); b.type='button'; b.textContent=t[1]; b.setAttribute('role','tab'); b.setAttribute('aria-selected',t[0]==='inv'?'true':'false');
+      b.addEventListener('click',function(){open=t[0]==='open';[].forEach.call(seg.children,function(x){x.setAttribute('aria-selected',x===b?'true':'false');});}); seg.appendChild(b); });
+    h3(body,'Invite people'); var chips=el('div','invchips'); body.appendChild(chips);
+    ['marisol','tobias','ines','camille','noor','ravi','hana','jonas'].forEach(function(k){ var b=el('button','invchip'); b.type='button'; b.textContent=NN.PEOPLE[k].name; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){ if(invited[k]) delete invited[k]; else invited[k]=1; b.setAttribute('aria-pressed',invited[k]?'true':'false'); }); chips.appendChild(b); });
+    para(body,'Invited people get a letter in Chat. You can invite more later.','muted').style.marginTop='8px';
+    paint();
+  },footer:function(){
+    var f=el('div','sh-foot');
+    f.appendChild(btn('Make the book','warm',function(){
+      NN.api.makeBook({name:inp.value,hue:hue,open:open,invited:Object.keys(invited)}).then(function(b){
+        pop(); NN.toast('“'+b.name+'” is on your shelf and in Chat.'); if(onMade) setTimeout(function(){onMade(b);},260);
+      }).catch(function(e){NN.toast(e.message);});
+    }));
+    return f;
   }});
 };
 NN.openAlgorithm=function(slug){
@@ -2785,7 +3264,7 @@ NN.openChat=function(){
   openSheet({key:'chat',root:'chat',title:'Chat',sub:'Rooms are public. Chat rooms only, no games.',build:function(body){
     NN.api.rooms().then(function(rooms){
       rooms.forEach(function(r){
-        var c=r.algo?NN.colorOf(r.algo):{css:r.adult?'#b23a48':'#58657d'}, b=el('button','room'); b.type='button'; b.style.setProperty('--c',c.css);
+        var c=r.algo?NN.colorOf(r.algo):{css:r.mine?'hsl('+r.hue+' 55% 38%)':(r.adult?'#b23a48':'#58657d')}, b=el('button','rrow'); b.type='button'; b.style.setProperty('--c',c.css);
         b.innerHTML='<span><b>'+esc(r.name)+(r.adult?' · 18+':'')+'</b><small>'+esc(r.sub)+'</small></span><span class="meta">'+r.online+' here</span>';
         b.addEventListener('click',function(){NN.openRoom(r.id);}); body.appendChild(b);
       });
@@ -2794,7 +3273,7 @@ NN.openChat=function(){
   }});
 };
 NN.openRoom=function(id){
-  var r=NN.ROOMS.filter(function(x){return x.id===id;})[0]||{id:id,name:(NN.bySlug[id]||{}).name||id,sub:'View chat',algo:id};
+  var r=NN.findRoom(id)||{id:id,name:(NN.bySlug[id]||{}).name||id,sub:'View chat',algo:id};
   var limit=r.adult?2000:500, msgsEl;
   openSheet({key:'room:'+id,title:r.name,sub:r.adult?'18+ only. Moderated, not filtered.':r.sub,build:function(body){
     msgsEl=el('div','msgs'); body.appendChild(msgsEl);
@@ -2802,6 +3281,15 @@ NN.openRoom=function(id){
         var nm=d.querySelector('.nm'); nm.style.color=m.by==='__me'?(st.nameColorOn?nameCol(st.nameColor):''):(m.algo?nameCol(m.algo):''); msgsEl.appendChild(d);});
         var sb=body; sb.scrollTop=sb.scrollHeight;});}
     render(); body._render=render;
+    if(r.mine){
+      var bk=r.book, names=(bk.invited||[]).map(function(k){return (NN.PEOPLE[k]||{name:k}).name;});
+      para(body,names.length?'In this book: you, '+names.join(', ')+'.':'Only you are in this book so far.','muted').style.marginTop='14px';
+      var del=btn('Delete this book','ghost',null), armed=false, t;
+      del.addEventListener('click',function(){
+        if(!armed){ armed=true; del.textContent='Tap again to delete it for good'; t=setTimeout(function(){armed=false;del.textContent='Delete this book';},4000); return; }
+        clearTimeout(t); NN.api.deleteBook(bk.id).then(function(){ NN.toast('Book deleted'); closeAll(); NN.refreshBooks&&NN.refreshBooks(); });
+      }); del.style.marginTop='8px'; body.appendChild(del);
+    }
   },footer:function(sh){
     var f=el('div','composer'), ta=el('textarea','field'); ta.rows=1; ta.maxLength=limit; ta.placeholder='Message'; ta.setAttribute('aria-label','Message');
     var send=btn('Send','warm',function(){var v=ta.value.trim(); if(!v)return; NN.api.send(id,v).then(function(){ta.value='';sh.querySelector('.sh-body')._render();}).catch(function(e){NN.toast(e.message);});});
@@ -2872,6 +3360,8 @@ var MODES=[['custom-desk','Custom desk','Depth, light, and a desk you can rearra
            ['custom-plain','Custom plain','No depth. You can still move the buttons.','plain'],['standard-plain','Standard plain','No depth, nothing to move.','plain']];
 NN.openMe=function(){
   openSheet({key:'me',root:'me',title:st.name,sub:'@'+st.user,build:function(body){
+    h3(body,'Your name'); var nf=el('input','field'); nf.type='text'; nf.maxLength=30; nf.value=st.name==='You'?'':st.name; nf.placeholder='Your name'; nf.setAttribute('aria-label','Your name'); body.appendChild(nf);
+    nf.addEventListener('change',function(){ NN.api.setName(nf.value).then(function(v){ NN.toast('Hello, '+v+'. Your library has your name on it now.'); var h=document.querySelector('.sheet:last-child h2'); if(h&&h.firstChild) h.firstChild.textContent=v; NN.refreshBooks&&NN.refreshBooks(); }).catch(function(e){NN.toast(e.message);}); });
     h3(body,'How your screen looks'); var g=el('div','modes'); g.setAttribute('role','radiogroup'); body.appendChild(g);
     MODES.forEach(function(m){var b=el('button','mode');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',st.mode===m[0]?'true':'false');
       b.innerHTML='<div class="pv '+m[3]+'"></div><b>'+m[1]+'</b><small>'+m[2]+'</small>';
@@ -3027,6 +3517,135 @@ NN.initUI=function(){
 };
 })();
 
+/* ---- desktools.js ---- */
+/* Desk tools: zoom out, tidy up, nick-nacks.
+   Nothing here moves by itself. Every tidy is one tap that you chose, it can be undone, and you can still pick up any note and put it where you like. */
+(function(){
+'use strict';
+var NN=window.NN,S=NN.scene,el=NN.el,st=NN.state;
+var snap=null, undoT, tidyT, pop=null, openKey=null, wrap, popEl, undoBtn, zoomBtn;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var ICON={
+  out:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M7.5 10.5h6"/></svg>',
+  inn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M7.5 10.5h6M10.5 7.5v6"/></svg>',
+  tidy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+  nick:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/></svg>'
+};
+
+/* ───────── tidy: all of these act on the notes only, and only when you tap ───────── */
+function notes(){ return S.items.filter(function(i){return i.type==='note';}); }
+function vis(){ var z=S.zoom*S.zm; return {w:(innerWidth-S.railW)/z, h:innerHeight/z}; }
+function wOf(it){return it.w||170;} function hOf(it){return it.hh||120;}
+function agoMin(p){ var m=/^(\d+)\s*([mhd])/.exec(p.ago||''); if(!m) return 1e9; return +m[1]*({m:1,h:60,d:1440}[m[2]]); }
+function remember(){ snap=notes().map(function(it){return {it:it,x:it.x,y:it.y,r:it.r,h:it.h};}); }
+function apply(list){
+  S.world.classList.add('tidying');
+  list.forEach(function(p){ p.it.x=p.x; p.it.y=p.y; p.it.r=p.r; if(p.h!=null&&p.h!==p.it.h) S.setH(p.it,p.h); S.place(p.it); });
+  S.dirtyLight=true; NN.saveLayout();
+  clearTimeout(tidyT); tidyT=setTimeout(function(){ S.world.classList.remove('tidying'); },850);
+}
+function done(msg){
+  closePop(); undoBtn.hidden=false; clearTimeout(undoT); undoT=setTimeout(function(){ undoBtn.hidden=true; },9000);
+  NN.toast(msg);
+}
+function grid(list,cw,chh,cols){ /* rows of cols, centred on where the camera looks */
+  var v=vis(), rows=[], i; for(i=0;i<list.length;i+=cols) rows.push(list.slice(i,i+cols));
+  var heights=rows.map(function(r){return Math.max.apply(null,r.map(hOf))+chh;}), total=heights.reduce(function(a,b){return a+b;},0);
+  var y=total<v.h-220?S.focus.y-total/2:S.focus.y-v.h/2+120, out=[];
+  rows.forEach(function(r,ri){ var cy=y+heights[ri]/2; r.forEach(function(it,ci){ out.push({it:it,x:S.focus.x+(ci-(r.length-1)/2)*cw,y:cy,r:0}); }); y+=heights[ri]; });
+  return out;
+}
+function straighten(){
+  var l=notes(); if(!l.length) return; remember();
+  apply(l.map(function(it){return {it:it,x:it.x,y:it.y,r:0};})); done('Notes straightened.');
+}
+function lineUp(kind){
+  var l=notes(); if(!l.length) return; remember();
+  l.sort(kind==='likes'?function(a,b){return b.post.likes-a.post.likes;}:function(a,b){return agoMin(a.post)-agoMin(b.post);});
+  var cw=Math.max.apply(null,l.map(wOf))+22, cols=Math.max(2,Math.floor(vis().w/cw));
+  apply(grid(l,cw,22,cols)); done(kind==='likes'?'Lined up, most liked first.':'Lined up, newest first.');
+}
+function pile(){
+  var l=notes(); if(!l.length) return; remember();
+  var groups={}; l.forEach(function(it){ var c=NN.bySlug[it.post.algo], k=c?NN.catName(c.cat):'Other'; (groups[k]=groups[k]||[]).push(it); });
+  var keys=Object.keys(groups).sort(function(a,b){return groups[b].length-groups[a].length;});
+  var cw=Math.max.apply(null,l.map(wOf))+84, chh=Math.max.apply(null,l.map(hOf))+66, cols=Math.max(1,Math.floor(vis().w/cw)), v=vis();
+  var nrows=Math.ceil(keys.length/cols), total=nrows*chh, y0=total<v.h-220?S.focus.y-total/2:S.focus.y-v.h/2+120, out=[];
+  keys.forEach(function(k,gi){
+    var gr=Math.floor(gi/cols), gc=gi%cols, inRow=Math.min(cols,keys.length-gr*cols);
+    var cx=S.focus.x+(gc-(inRow-1)/2)*cw, cy=y0+gr*chh+chh/2;
+    groups[k].sort(function(a,b){return a.post.likes-b.post.likes;}).forEach(function(it,i){ var n=groups[k].length;
+      out.push({it:it,x:cx+(i-(n-1)/2)*9,y:cy+(i-(n-1)/2)*7,r:(i%2?1:-1)*(1+i*.9),h:7+i*2.4}); });
+  });
+  apply(out); done('Piled by topic: '+keys.length+' piles.');
+}
+function undo(){
+  if(!snap) return; var s=snap; snap=null; undoBtn.hidden=true; clearTimeout(undoT);
+  apply(s.map(function(p){return {it:p.it,x:p.x,y:p.y,r:p.r,h:p.h};})); NN.toast('Put back where they were.'); if(pop&&openKey==='tidy') buildPop('tidy');
+}
+
+/* ───────── nick-nacks ───────── */
+function has(id){ return (st.nicks||[]).indexOf(id)>=0; }
+function toggleNick(id,btn){
+  var d=NN.nickById(id); if(!d) return;
+  st.nicks=st.nicks||[];
+  if(has(id)){ NN.removeNick(id); st.nicks=st.nicks.filter(function(x){return x!==id;}); NN.toast('The '+d.name.toLowerCase()+' is back in the drawer.'); }
+  else {
+    var j=function(){return (Math.random()-.5)*90;};
+    var it=NN.addNick(id,{x:S.focus.x+j(),y:S.focus.y+j(),r:Math.round(j()/3)});
+    if(it){ it.obj.classList.add('drop'); setTimeout(function(){ it.obj.classList.remove('drop'); },700); }
+    st.nicks.push(id); NN.toast(d.name+' is on your desk. Hold it to move it.');
+  }
+  NN.saveState(); NN.saveLayout(); btn.setAttribute('aria-pressed',has(id)?'true':'false');
+}
+
+/* ───────── the little card that opens above the buttons ───────── */
+function act(title,sub,fn){
+  var b=el('button','dact'); b.type='button'; b.innerHTML='<b>'+esc(title)+'</b><small>'+esc(sub)+'</small>'; b.addEventListener('click',fn); return b;
+}
+function buildPop(which){
+  popEl.innerHTML=''; openKey=which; pop=popEl; popEl.hidden=false;
+  [].forEach.call(wrap.querySelectorAll('.dbt[data-k]'),function(b){ b.setAttribute('aria-pressed',b.dataset.k===which?'true':'false'); });
+  if(which==='tidy'){
+    var h=el('h3'); h.textContent='Tidy up'; popEl.appendChild(h);
+    var p=el('p'); p.textContent='Nothing moves unless you tap. You can undo it, and you can still pick up any note and place it yourself.'; popEl.appendChild(p);
+    popEl.appendChild(act('Straighten notes','Every note turned square, where it is',straighten));
+    popEl.appendChild(act('Line up, newest first','Neat rows in front of you',function(){lineUp('new');}));
+    popEl.appendChild(act('Line up, most liked first','Same rows, the best loved on top',function(){lineUp('likes');}));
+    popEl.appendChild(act('Pile by topic','One pile for hobbies, one for tech, and so on',pile));
+    var u=act('Undo last tidy',snap?'Put every note back':'Nothing to undo yet',undo); u.disabled=!snap; popEl.appendChild(u);
+  } else {
+    var h2=el('h3'); h2.textContent='Nick-nacks'; popEl.appendChild(h2);
+    var p2=el('p'); p2.textContent='Tap one to put it on your desk, tap again to put it away. Hold and drag to move it.'; popEl.appendChild(p2);
+    var g=el('div','dnicks'); popEl.appendChild(g);
+    NN.NICKS.forEach(function(d){ var b=el('button','dnick'); b.type='button'; b.innerHTML='<b>'+esc(d.name)+'</b><small>'+esc(d.hint)+'</small>'; b.setAttribute('aria-pressed',has(d.id)?'true':'false');
+      b.addEventListener('click',function(){ toggleNick(d.id,b); }); g.appendChild(b); });
+  }
+}
+function closePop(){ if(!popEl) return; popEl.hidden=true; pop=null; openKey=null; [].forEach.call(wrap.querySelectorAll('.dbt[data-k]'),function(b){ b.setAttribute('aria-pressed','false'); }); }
+function paintZoom(){
+  zoomBtn.innerHTML=(S.overview?ICON.inn:ICON.out)+'<span>'+(S.overview?'Zoom in':'Zoom out')+'</span>';
+  zoomBtn.setAttribute('aria-pressed',S.overview?'true':'false'); zoomBtn.setAttribute('aria-label',S.overview?'Zoom back in':'Zoom out to see the whole desk');
+}
+
+NN.initDeskTools=function(){
+  wrap=el('div'); wrap.id='dtools';
+  popEl=el('div','dpop'); popEl.hidden=true; popEl.setAttribute('role','region'); popEl.setAttribute('aria-label','Desk tools');
+  undoBtn=el('button','dundo'); undoBtn.type='button'; undoBtn.hidden=true; undoBtn.textContent='Undo'; undoBtn.setAttribute('aria-label','Undo the last tidy'); undoBtn.addEventListener('click',undo);
+  zoomBtn=el('button','dbt'); zoomBtn.type='button'; zoomBtn.addEventListener('click',function(){ closePop(); S.setOverview(!S.overview); paintZoom(); if(S.overview) NN.toast('Tap a note to open it. Tap Zoom in to go back.'); });
+  paintZoom();
+  var tb=el('button','dbt'); tb.type='button'; tb.dataset.k='tidy'; tb.innerHTML=ICON.tidy+'<span>Tidy</span>'; tb.setAttribute('aria-label','Tidy up the desk');
+  var nb=el('button','dbt'); nb.type='button'; nb.dataset.k='nick'; nb.innerHTML=ICON.nick+'<span>Nick-nacks</span>'; nb.setAttribute('aria-label','Nick-nacks for your desk');
+  [tb,nb].forEach(function(b){ b.setAttribute('aria-pressed','false'); b.addEventListener('click',function(){ if(openKey===b.dataset.k) closePop(); else buildPop(b.dataset.k); }); });
+  wrap.appendChild(undoBtn); wrap.appendChild(zoomBtn); wrap.appendChild(tb); wrap.appendChild(nb); wrap.appendChild(popEl);
+  document.body.appendChild(wrap);
+  document.addEventListener('pointerdown',function(e){ if(pop&&!wrap.contains(e.target)) closePop(); },true);
+  addEventListener('keydown',function(e){ if(e.key==='Escape'&&pop) closePop(); });
+  /* a sheet or a room covers the desk: close the card so it is not waiting when you come back */
+  new MutationObserver(function(){ if(document.body.classList.contains('sheets-open')||document.body.classList.contains('in-room')) closePop(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+};
+})();
+
 /* ---- main.js ---- */
 /* Wires the desk together. */
 (function(){
@@ -3034,7 +3653,7 @@ NN.initUI=function(){
 var NN=window.NN, S=NN.scene;
 
 NN.saveLayout=function(){
-  try{ var o={}; S.items.forEach(function(it){ if(it.type!=='lamp'&&it.type!=='heart') o[it.id]=[Math.round(it.x),Math.round(it.y),Math.round(it.r)]; });
+  try{ var o={}; S.items.forEach(function(it){ if(it.type!=='lamp'&&it.type!=='heart') o[it.id]=[Math.round(it.x),Math.round(it.y),Math.round(it.r),Math.round(it.h*10)/10]; });
     o.lamp=[Math.round(S.lamp.x),Math.round(S.lamp.y)]; localStorage.setItem('nn.layout',JSON.stringify(o)); }catch(e){}
 };
 function loadLayout(){ try{ return JSON.parse(localStorage.getItem('nn.layout')||'null'); }catch(e){ return null; } }
@@ -3051,9 +3670,12 @@ function boot(){
     NN.buildClip('clipA',34,-310,24,'#aab6c6'),NN.buildClip('clipB',-250,-14,-40,'#c7a04a'),NN.buildClip('clipC',460,106,70,'#aab6c6')];
   props.forEach(function(p){S.add(p);});
   NN.POSTS.forEach(function(p){ var n=NN.buildNote(p); n.onTap=function(it){ if(NN.openNote) NN.openNote(it.post); }; S.add(n); });
-  if(saved) S.items.forEach(function(it){ var s=saved[it.id]; if(s){ it.x=s[0]; it.y=s[1]; it.r=s[2]; S.place(it);} });
+  /* nick-nacks: the ones you chose, each where it was left (or where it starts) */
+  var nicks=NN.state.nicks||[]; nicks.forEach(function(id){ NN.addNick(id); });
+  if(saved) S.items.forEach(function(it){ var s=saved[it.id]; if(s){ it.x=s[0]; it.y=s[1]; it.r=s[2]; if(s[3]!=null&&it.type==='note') S.setH(it,s[3]); S.place(it);} });
   NN.applyTheme&&NN.applyTheme();
   NN.initUI();
+  NN.initDeskTools();
   if(NN.state.lampOn===false){ S.lamp.switch=false; }
   S.resize(); S.dirtyLight=true; S.dirtyCam=true;
   NN.refreshNotes();
