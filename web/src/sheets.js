@@ -49,6 +49,8 @@ function openSheet(spec){
   if(spec.footer) sh.appendChild(spec.footer(sh));
   host.appendChild(sh); stack.push(sh);
   document.body.classList.add('sheets-open'); S.pushTarget=-150; if(NN.rooms&&NN.rooms.sheetState) NN.rooms.sheetState(true);
+  /* a tap in a room opens this sheet on pointer-up; the click that follows must not land on a button that just slid under the finger */
+  sh.classList.add('fresh'); setTimeout(function(){sh.classList.remove('fresh');},420);
   setTimeout(function(){sh.classList.remove('enter');},30);
   layout(); updateRail(); try{h2.focus({preventScroll:true});}catch(e){}
   return sh;
@@ -145,29 +147,98 @@ NN.CATS=CATS;
 NN.catName=function(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][1];return k;};
 function spineFs(n){return n<=9?13:n<=13?11.5:n<=16?10.5:9.5;}
 NN.openAlgorithms=NN.openViews=function(){
-  openSheet({key:'views',root:'views',title:'Views',sub:'Pick a spine to open it. Pulled-out books are the ones you have joined.',build:function(body){
+  openSheet({key:'views',root:'views',title:'Views',sub:'Pick a spine to open it. Your own shelf is on top.',build:function(body){
     var q=el('input','field'); q.type='search'; q.placeholder='Search views'; q.setAttribute('aria-label','Search views'); body.appendChild(q);
     var msg=el('p','muted'); msg.style.margin='8px 0 0'; msg.setAttribute('aria-live','polite'); body.appendChild(msg);
     var spines=[];
-    CATS.forEach(function(cat){
-      h3(body,cat[1]); var shelf=el('div','shelf'); body.appendChild(shelf);
-      NN.COMMUNITIES.filter(function(r){return r[3]===cat[0];}).forEach(function(r){
-        var c=NN.bySlug[r[1]], b=el('button','spine'+(st.joined.indexOf(c.slug)>=0?' joined':'')); b.type='button';
-        b.style.setProperty('--sh',(124+((c.id*37)%34))+'px'); b.style.setProperty('--bg','hsl('+c.h+' '+Math.min(c.s,68)+'% '+Math.max(30,c.l-14)+'%)'); b.style.setProperty('--fs',spineFs(c.name.length)+'px');
-        b.innerHTML='<span>'+esc(c.name)+'</span>'; b.setAttribute('aria-label',c.name+(st.joined.indexOf(c.slug)>=0?' (joined)':''));
-        b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); shelf.appendChild(b); spines.push([c,b]);
-      });
+    function spine(c,shelf){
+      var b=el('button','spine'+(st.joined.indexOf(c.slug)>=0?' joined':'')); b.type='button';
+      b.style.setProperty('--sh',(124+((c.id*37)%34))+'px'); b.style.setProperty('--bg','hsl('+c.h+' '+Math.min(c.s,68)+'% '+Math.max(30,c.l-14)+'%)'); b.style.setProperty('--fs',spineFs(c.name.length)+'px');
+      b.innerHTML='<span>'+esc(c.name)+'</span>'; b.setAttribute('aria-label',c.name+(st.joined.indexOf(c.slug)>=0?' (joined)':''));
+      b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); shelf.appendChild(b); spines.push([c,b]);
+    }
+    /* your shelf: joined views, books you made, and a blank book to make another */
+    h3(body,NN.shelfTitle()); var mine=el('div','shelf'); body.appendChild(mine);
+    st.joined.forEach(function(s2){ var c=NN.bySlug[s2]; if(c) spine(c,mine); });
+    (st.books||[]).forEach(function(bk){
+      var b=el('button','spine joined'); b.type='button'; b.style.setProperty('--sh','150px'); b.style.setProperty('--bg','hsl('+bk.hue+' 56% 34%)'); b.style.setProperty('--fs',spineFs(bk.name.length)+'px');
+      b.innerHTML='<span>'+esc(bk.name)+'</span>'; b.setAttribute('aria-label',bk.name+', your book, group chat');
+      b.addEventListener('click',function(){NN.openRoom('bk-'+bk.id);}); mine.appendChild(b);
     });
+    var plus=el('button','spine blank'); plus.type='button'; plus.style.setProperty('--sh','150px'); plus.style.setProperty('--fs','12px'); plus.innerHTML='<span>+ Make a book</span>';
+    plus.setAttribute('aria-label','Make a book: a new group chat');
+    plus.addEventListener('click',function(){ NN.openMakeBook(function(){ closeAll(); NN.openViews(); }); }); mine.appendChild(plus);
+    NN.SHELF_ORDER.forEach(function(k){
+      var list=NN.COMMUNITIES.filter(function(r){return r[3]===k&&st.joined.indexOf(r[1])<0;}); if(!list.length) return;
+      h3(body,NN.catName(k)); var shelf=el('div','shelf'); body.appendChild(shelf);
+      list.forEach(function(r){ spine(NN.bySlug[r[1]],shelf); });
+    });
+    var cabN=NN.COMMUNITIES.filter(function(r){return NN.CAB.indexOf(r[3])>=0;}).length;
+    var cb=el('button','rrow'); cb.type='button'; cb.style.setProperty('--c','#8a6a3a'); cb.style.marginTop='18px';
+    cb.innerHTML='<span><b>Debates and politics</b><small>'+cabN+' views in the cupboard at the bottom</small></span><span class="meta">Open</span>';
+    cb.addEventListener('click',function(){NN.openCabinet();}); body.appendChild(cb);
     q.addEventListener('input',function(){
       var v=q.value.toLowerCase().trim(), hits={}, viaAlias=[];
+      function nameHit(c){return c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0;}
       if(v){
-        spines.forEach(function(s){var c=s[0]; if(c.name.toLowerCase().indexOf(v)>=0||c.slug.indexOf(v.replace(/\s+/g,'-'))>=0) hits[c.slug]=1;});
+        NN.COMMUNITIES.forEach(function(r){var c=NN.bySlug[r[1]]; if(nameHit(c)) hits[c.slug]=1;});
         NN.ALIASES.forEach(function(a){ if(a[0].indexOf(v)>=0||v.indexOf(a[0])>=0){ if(!hits[a[1]]) {hits[a[1]]=2; } viaAlias.push([a[2],a[1],a[0]]); } });
       }
-      spines.forEach(function(s){s[1].classList.toggle('dim',!!v&&!hits[s[0].slug]);});
+      spines.forEach(function(s2){s2[1].classList.toggle('dim',!!v&&!hits[s2[0].slug]);});
+      var inCab=Object.keys(hits).filter(function(sl){var c=NN.bySlug[sl];return c&&NN.CAB.indexOf(c.cat)>=0&&st.joined.indexOf(sl)<0;}).length;
+      cb.classList.toggle('hit',!!v&&inCab>0);
       var seen={},names=[]; viaAlias.sort(function(x,y){return x[0]-y[0];}).forEach(function(a){if(!seen[a[1]]){seen[a[1]]=1;names.push(NN.bySlug[a[1]].name);}});
-      msg.textContent=!v?'':names.length?'“'+q.value.trim()+'” is also searched under '+names.join(', ')+'.':(Object.keys(hits).length?Object.keys(hits).length+' found.':'Nothing matches. Try a broader word.');
+      var n=Object.keys(hits).length;
+      msg.textContent=!v?'':names.length?'“'+q.value.trim()+'” is also searched under '+names.join(', ')+'.'+(inCab?' '+inCab+' of them in the cupboard.':''):(n?n+' found'+(inCab?', '+inCab+' in the cupboard (Debates and politics).':'.'):'Nothing matches. Try a broader word.');
     });
+  }});
+};
+NN.shelfTitle=function(){ var n=(st.name||'').trim(); return (!n||n==='You')?'Your shelf':n+'’s shelf'; };
+NN.libraryTitle=function(){ var n=(st.name||'').trim(); return (!n||n==='You')?'Your library':n+'’s library'; };
+
+/* the cupboard at the bottom of the library: politics and ideology, kept in one place so they do not crowd the shelves */
+NN.openCabinet=function(){
+  openSheet({key:'cabinet',title:'Debates and politics',sub:'The cupboard at the bottom of the library',build:function(body){
+    para(body,'Political and ideological views live in here so they do not take over the shelves. Open any of them like any other book. Views you join move to your own shelf.','muted');
+    NN.CAB.forEach(function(k){
+      h3(body,NN.catName(k));
+      NN.COMMUNITIES.filter(function(r){return r[3]===k;}).forEach(function(r){
+        var c=NN.bySlug[r[1]], joined=st.joined.indexOf(c.slug)>=0, b=el('button','rrow'); b.type='button'; b.style.setProperty('--c',c.css);
+        b.innerHTML='<span><b>'+esc(c.name)+'</b><small>'+NN.members(c).toLocaleString('en-US')+' members</small></span><span class="meta">'+(joined?'Joined':'')+'</span>';
+        b.addEventListener('click',function(){NN.openAlgorithm(c.slug);}); body.appendChild(b);
+      });
+    });
+  }});
+};
+
+/* make a book: a group chat. It sits on your shelf and comes to Chat as a letter. */
+var HUES=[8,32,52,140,190,225,280,325];
+NN.openMakeBook=function(onMade){
+  var hue=HUES[Math.floor(Math.random()*HUES.length)], open=false, invited={}, name='', inp;
+  openSheet({key:'makebook',title:'Make a book',sub:'A book is a group chat. It goes on your shelf and into Chat as a letter.',build:function(body){
+    var cover=el('div','cover'); cover.style.height='108px'; cover.innerHTML='<span></span>'; body.appendChild(cover); var cs=cover.querySelector('span');
+    function paint(){ cover.style.setProperty('--bg','hsl('+hue+' 56% 34%)'); cs.textContent=name||'Your title'; cover.style.opacity=name?'1':'.82'; }
+    h3(body,'Name'); inp=el('input','field'); inp.type='text'; inp.maxLength=40; inp.placeholder='Name your book'; inp.setAttribute('aria-label','Book name'); body.appendChild(inp);
+    inp.addEventListener('input',function(){name=inp.value.trim();paint();});
+    h3(body,'Cover'); var sws=el('div','swatches'); sws.setAttribute('role','radiogroup'); body.appendChild(sws);
+    HUES.forEach(function(h,i){ var b=el('button','swatch'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-label','Cover color '+(i+1)); b.style.setProperty('--sw','hsl('+h+' 56% 40%)');
+      b.setAttribute('aria-checked',h===hue?'true':'false'); b.addEventListener('click',function(){hue=h;[].forEach.call(sws.children,function(x){x.setAttribute('aria-checked',x===b?'true':'false');});paint();}); sws.appendChild(b); });
+    h3(body,'Who can open it'); var seg=el('div','seg'); seg.setAttribute('role','tablist'); body.appendChild(seg);
+    [['inv','Invite only'],['open','Anyone can join']].forEach(function(t){ var b=el('button'); b.type='button'; b.textContent=t[1]; b.setAttribute('role','tab'); b.setAttribute('aria-selected',t[0]==='inv'?'true':'false');
+      b.addEventListener('click',function(){open=t[0]==='open';[].forEach.call(seg.children,function(x){x.setAttribute('aria-selected',x===b?'true':'false');});}); seg.appendChild(b); });
+    h3(body,'Invite people'); var chips=el('div','invchips'); body.appendChild(chips);
+    ['marisol','tobias','ines','camille','noor','ravi','hana','jonas'].forEach(function(k){ var b=el('button','invchip'); b.type='button'; b.textContent=NN.PEOPLE[k].name; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',function(){ if(invited[k]) delete invited[k]; else invited[k]=1; b.setAttribute('aria-pressed',invited[k]?'true':'false'); }); chips.appendChild(b); });
+    para(body,'Invited people get a letter in Chat. You can invite more later.','muted').style.marginTop='8px';
+    paint();
+  },footer:function(){
+    var f=el('div','sh-foot');
+    f.appendChild(btn('Make the book','warm',function(){
+      NN.api.makeBook({name:inp.value,hue:hue,open:open,invited:Object.keys(invited)}).then(function(b){
+        pop(); NN.toast('“'+b.name+'” is on your shelf and in Chat.'); if(onMade) setTimeout(function(){onMade(b);},260);
+      }).catch(function(e){NN.toast(e.message);});
+    }));
+    return f;
   }});
 };
 NN.openAlgorithm=function(slug){
@@ -193,7 +264,7 @@ NN.openChat=function(){
   openSheet({key:'chat',root:'chat',title:'Chat',sub:'Rooms are public. Chat rooms only, no games.',build:function(body){
     NN.api.rooms().then(function(rooms){
       rooms.forEach(function(r){
-        var c=r.algo?NN.colorOf(r.algo):{css:r.adult?'#b23a48':'#58657d'}, b=el('button','room'); b.type='button'; b.style.setProperty('--c',c.css);
+        var c=r.algo?NN.colorOf(r.algo):{css:r.mine?'hsl('+r.hue+' 55% 38%)':(r.adult?'#b23a48':'#58657d')}, b=el('button','rrow'); b.type='button'; b.style.setProperty('--c',c.css);
         b.innerHTML='<span><b>'+esc(r.name)+(r.adult?' · 18+':'')+'</b><small>'+esc(r.sub)+'</small></span><span class="meta">'+r.online+' here</span>';
         b.addEventListener('click',function(){NN.openRoom(r.id);}); body.appendChild(b);
       });
@@ -202,7 +273,7 @@ NN.openChat=function(){
   }});
 };
 NN.openRoom=function(id){
-  var r=NN.ROOMS.filter(function(x){return x.id===id;})[0]||{id:id,name:(NN.bySlug[id]||{}).name||id,sub:'View chat',algo:id};
+  var r=NN.findRoom(id)||{id:id,name:(NN.bySlug[id]||{}).name||id,sub:'View chat',algo:id};
   var limit=r.adult?2000:500, msgsEl;
   openSheet({key:'room:'+id,title:r.name,sub:r.adult?'18+ only. Moderated, not filtered.':r.sub,build:function(body){
     msgsEl=el('div','msgs'); body.appendChild(msgsEl);
@@ -210,6 +281,15 @@ NN.openRoom=function(id){
         var nm=d.querySelector('.nm'); nm.style.color=m.by==='__me'?(st.nameColorOn?nameCol(st.nameColor):''):(m.algo?nameCol(m.algo):''); msgsEl.appendChild(d);});
         var sb=body; sb.scrollTop=sb.scrollHeight;});}
     render(); body._render=render;
+    if(r.mine){
+      var bk=r.book, names=(bk.invited||[]).map(function(k){return (NN.PEOPLE[k]||{name:k}).name;});
+      para(body,names.length?'In this book: you, '+names.join(', ')+'.':'Only you are in this book so far.','muted').style.marginTop='14px';
+      var del=btn('Delete this book','ghost',null), armed=false, t;
+      del.addEventListener('click',function(){
+        if(!armed){ armed=true; del.textContent='Tap again to delete it for good'; t=setTimeout(function(){armed=false;del.textContent='Delete this book';},4000); return; }
+        clearTimeout(t); NN.api.deleteBook(bk.id).then(function(){ NN.toast('Book deleted'); closeAll(); NN.refreshBooks&&NN.refreshBooks(); });
+      }); del.style.marginTop='8px'; body.appendChild(del);
+    }
   },footer:function(sh){
     var f=el('div','composer'), ta=el('textarea','field'); ta.rows=1; ta.maxLength=limit; ta.placeholder='Message'; ta.setAttribute('aria-label','Message');
     var send=btn('Send','warm',function(){var v=ta.value.trim(); if(!v)return; NN.api.send(id,v).then(function(){ta.value='';sh.querySelector('.sh-body')._render();}).catch(function(e){NN.toast(e.message);});});
@@ -280,6 +360,8 @@ var MODES=[['custom-desk','Custom desk','Depth, light, and a desk you can rearra
            ['custom-plain','Custom plain','No depth. You can still move the buttons.','plain'],['standard-plain','Standard plain','No depth, nothing to move.','plain']];
 NN.openMe=function(){
   openSheet({key:'me',root:'me',title:st.name,sub:'@'+st.user,build:function(body){
+    h3(body,'Your name'); var nf=el('input','field'); nf.type='text'; nf.maxLength=30; nf.value=st.name==='You'?'':st.name; nf.placeholder='Your name'; nf.setAttribute('aria-label','Your name'); body.appendChild(nf);
+    nf.addEventListener('change',function(){ NN.api.setName(nf.value).then(function(v){ NN.toast('Hello, '+v+'. Your library has your name on it now.'); var h=document.querySelector('.sheet:last-child h2'); if(h&&h.firstChild) h.firstChild.textContent=v; NN.refreshBooks&&NN.refreshBooks(); }).catch(function(e){NN.toast(e.message);}); });
     h3(body,'How your screen looks'); var g=el('div','modes'); g.setAttribute('role','radiogroup'); body.appendChild(g);
     MODES.forEach(function(m){var b=el('button','mode');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',st.mode===m[0]?'true':'false');
       b.innerHTML='<div class="pv '+m[3]+'"></div><b>'+m[1]+'</b><small>'+m[2]+'</small>';

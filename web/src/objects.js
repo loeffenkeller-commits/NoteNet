@@ -238,4 +238,109 @@ NN.buildLamp = function(){
   return it;
 };
 
+/* ───────── nick-nacks: small things you can put on the desk or take off again ───────── */
+function pip(n){
+  var P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]}[n];
+  return P.map(function(q){return 'radial-gradient(circle at '+q[0]+'% '+q[1]+'%,#1d1d22 0 9%,transparent 10%)';}).join(',')+',linear-gradient(145deg,'+lc('#fbf8f0')+','+lc('#e0dbcb')+')';
+}
+/* two dice. Tap them and they roll. */
+NN.buildDice = function(){
+  var b=stage3(124,80), tops=[], wraps=[];
+  function die(left,top,rot,f){
+    var wrap=layer(b,{left:px(left),top:px(top),width:'34px',height:'34px',transformStyle:'preserve-3d',transform:'rotate('+rot+'deg)'});
+    var bx=box3d(34,34,34,{top:pip(f[0]),south:pip(f[1]),north:pip(7-f[1]),east:pip(f[2]),west:pip(7-f[2])});
+    [].forEach.call(bx.children,function(c){c.style.borderRadius='6px';});
+    wrap.appendChild(bx); tops.push(bx.children[0]); wraps.push(wrap);
+  }
+  die(14,18,-14,[4,2,3]); die(66,30,22,[5,3,1]);
+  function roll(){
+    var a=1+Math.floor(Math.random()*6), c=1+Math.floor(Math.random()*6);
+    wraps.forEach(function(w){w.classList.remove('rolling'); void w.offsetWidth; w.classList.add('rolling');});
+    setTimeout(function(){ tops[0].style.background=pip(a); tops[1].style.background=pip(c); },300);
+    setTimeout(function(){ wraps.forEach(function(w){w.classList.remove('rolling');}); },720);
+    NN.toast&&NN.toast('Rolled '+a+' and '+c+(a===c?'. Doubles.':'.'));
+  }
+  return prop('nick-dice',0,0,0,34,b,{onTap:roll});
+};
+/* a glass paperweight with a pressed flower inside */
+NN.buildWeight = function(){
+  var b=stage3(110,110), root=el('div'); css(root,{position:'absolute',left:'55px',top:'55px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*28%)', ly='calc(50% + var(--ly,-.4)*28%)';
+  disc(root,84,0,'radial-gradient(circle,'+lc('#c4dcea')+' 0,'+lc('#84b4cf')+' 70%,'+lc('#4c8099')+')',{boxShadow:'0 0 0 .6px rgba(0,20,40,.35)'});
+  for(var k=0;k<7;k++) layer(root,{width:'22px',height:'12px',left:'-1px',top:'-6px',borderRadius:'60% 100% 100% 60%',background:'linear-gradient(90deg,'+lc('#f8bfd2')+','+lc('#e5708f')+')',transformOrigin:'0 50%',transform:'translateZ(5px) rotate('+(k*51+12)+'deg)'});
+  disc(root,10,6,'radial-gradient(circle,'+lc('#ffe27a')+','+lc('#dc9c1c')+')');
+  for(var i=0;i<10;i++){ var rr=84*Math.sqrt(1-Math.pow(i/10.5,2)); disc(root,rr,7+i*3.4,'radial-gradient(circle at '+lx+' '+ly+',rgba(255,255,255,.55) 0,rgba(210,236,250,.15) 24%,rgba(120,180,215,.1) 70%,rgba(60,120,170,.22))'); }
+  disc(root,18,40,'radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%)',{left:'-26px',top:'-30px'});
+  return prop('nick-weight',0,0,0,42,b);
+};
+/* a rubber duck, seen from above. Squeak. */
+NN.buildDuck = function(){
+  var b=stage3(116,100);
+  function svg(top){
+    var f=function(c,d){return 'style="fill:'+lc(top?c:d)+'"';};
+    var h='<svg viewBox="0 0 116 100" width="116" height="100" style="display:block;overflow:visible">'+
+      '<path d="M18 50Q6 46 8 36Q20 40 26 46Z" '+f('#f4c21c','#b98a08')+'/>'+
+      '<ellipse cx="50" cy="52" rx="35" ry="27" '+f('#f8cf2e','#b98a08')+'/>'+
+      '<circle cx="84" cy="48" r="18" '+f('#f8cf2e','#b98a08')+'/>';
+    if(top) h+='<path d="M96 40Q112 44 112 49Q112 55 96 56Q101 48 96 40Z" style="fill:'+lc('#f08a24')+'"/>'+
+      '<path d="M28 40Q50 28 70 44Q50 62 28 60Z" style="fill:'+lc('#eeb90e')+';stroke:'+lc('#c08e06')+';stroke-width:1.5"/>'+
+      '<circle cx="88" cy="40" r="2.8" style="fill:#1b1b22"/><circle cx="88" cy="57" r="2.8" style="fill:#1b1b22"/><ellipse cx="62" cy="40" rx="14" ry="6" style="fill:rgba(255,255,255,.3)"/>';
+    return h+'</svg>';
+  }
+  for(var i=0;i<6;i++){ var l=layer(b,{left:0,top:0,width:'116px',height:'100px',transform:'translateZ('+(i*2.6)+'px)'}); l.innerHTML=svg(i===5); }
+  return prop('nick-duck',0,0,0,18,b,{onTap:function(){ NN.toast&&NN.toast('Squeak.'); }});
+};
+/* a brass desk bell. Ding. */
+NN.buildBell = function(){
+  var b=stage3(110,110), root=el('div'); css(root,{position:'absolute',left:'55px',top:'55px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*32%)', ly='calc(50% + var(--ly,-.4)*32%)';
+  function brass(){return 'radial-gradient(circle at '+lx+' '+ly+','+lc('#fff1b4')+' 0,'+lc('#e4b444')+' 32%,'+lc('#a87a1a')+' 72%,'+lc('#6c4a0c')+')';}
+  for(var i=0;i<3;i++) disc(root,92,i*2,brass(),{boxShadow:'0 0 0 .6px rgba(60,36,0,.4)'});
+  var dome=el('div'); css(dome,{position:'absolute',left:0,top:0,transformStyle:'preserve-3d'}); root.appendChild(dome);
+  for(var j=0;j<9;j++){ var rr=64*Math.sqrt(1-Math.pow(j/9.6,2)); disc(dome,rr,8+j*2.6,brass(),{boxShadow:'0 0 0 .5px rgba(60,36,0,.3)'}); }
+  disc(dome,14,32,brass()); disc(dome,7,35,'radial-gradient(circle,'+lc('#fff6cc')+','+lc('#d9a63a')+')');
+  return prop('nick-bell',0,0,0,36,b,{onTap:function(it){ var d=dome; d.classList.remove('ringing'); void d.offsetWidth; d.classList.add('ringing'); setTimeout(function(){d.classList.remove('ringing');},700); NN.toast&&NN.toast('Ding!'); }});
+};
+/* a framed photograph lying on the desk */
+NN.buildFrame = function(){
+  var b=stage3(132,106), wood=function(a,c){return 'linear-gradient(180deg,'+lc(a)+','+lc(c)+')';};
+  var bx=box3d(114,88,9,{top:'#000',south:wood('#8a5a2e','#5c3a1c'),north:wood('#8a5a2e','#5c3a1c'),east:wood('#7a4f28','#4e3018'),west:wood('#7a4f28','#4e3018')});
+  var t=bx.children[0]; t.style.boxSizing='border-box'; t.style.border='8px solid #8a5a2e'; t.style.borderRadius='2px';
+  t.style.background='linear-gradient(115deg,rgba(255,255,255,.3) 0 16%,rgba(255,255,255,0) 17%),'+NN.PHOTOS.sea;
+  t.style.boxShadow='inset 0 0 0 5px rgba(243,236,220,.96),inset 0 0 8px 5px rgba(0,0,0,.25)';
+  t.style.filter='brightness(calc(.3 + var(--lit,1)*.7))';
+  css(bx,{left:'9px',top:'9px'}); b.appendChild(bx);
+  return prop('nick-frame',0,0,0,9,b);
+};
+/* a little barrel cactus in a clay pot, with one flower. It did warn you. */
+NN.buildCactus = function(){
+  var b=stage3(100,100), root=el('div'); css(root,{position:'absolute',left:'50px',top:'50px',transformStyle:'preserve-3d'}); b.appendChild(root);
+  var lx='calc(50% + var(--lx,-.4)*28%)', ly='calc(50% + var(--ly,-.4)*28%)';
+  for(var i=0;i<5;i++) disc(root,66-i*1.4,i*3.2,'radial-gradient(circle at '+lx+' '+ly+','+lc('#dc8460')+','+lc('#a95430')+' 70%,'+lc('#7a3a1e')+')');
+  disc(root,72,16,'radial-gradient(circle at '+lx+' '+ly+','+lc('#e89870')+','+lc('#b25c36')+')');
+  disc(root,58,17,'radial-gradient(circle,'+lc('#3d2b1f')+','+lc('#271a12')+')');
+  var prof=[40,43,44,42,38,32,25,17];
+  prof.forEach(function(r,k){ disc(root,r,19+k*3.4,'radial-gradient(circle at '+lx+' '+ly+',rgba(255,255,255,.28),rgba(255,255,255,0) 55%),repeating-conic-gradient(from 0deg,'+lc('#43945a')+' 0 11.25deg,'+lc('#2a6a3c')+' 11.25deg 22.5deg)',{boxShadow:'0 0 0 .5px rgba(0,30,10,.3)'}); });
+  disc(root,30,46,'radial-gradient(circle,rgba(255,250,214,.9) 0 1.2px,transparent 1.8px) 0 0/7px 7px');
+  for(var k=0;k<5;k++) layer(root,{width:'16px',height:'9px',left:'0',top:'-4.5px',borderRadius:'50% 100% 100% 50%',background:'linear-gradient(90deg,'+lc('#f7b7cc')+','+lc('#e4608a')+')',transformOrigin:'0 50%',transform:'translateZ(52px) rotate('+(k*72)+'deg)'});
+  disc(root,7,53,'radial-gradient(circle,'+lc('#ffe27a')+','+lc('#dc9c1c')+')');
+  return prop('nick-cactus',0,0,0,52,b,{onTap:function(){ NN.toast&&NN.toast('Ow. It did warn you.'); }});
+};
+NN.NICKS = [
+  {id:'dice',name:'Dice',hint:'tap to roll',x:262,y:-214,r:8,build:NN.buildDice},
+  {id:'weight',name:'Paperweight',hint:'glass and a flower',x:-268,y:34,r:0,build:NN.buildWeight},
+  {id:'duck',name:'Rubber duck',hint:'tap for a squeak',x:34,y:166,r:-18,build:NN.buildDuck},
+  {id:'cactus',name:'Cactus',hint:'small and sharp',x:-130,y:-292,r:0,build:NN.buildCactus},
+  {id:'bell',name:'Desk bell',hint:'tap to ring',x:590,y:-104,r:0,build:NN.buildBell},
+  {id:'frame',name:'Photo frame',hint:'a view of the sea',x:-70,y:306,r:-6,build:NN.buildFrame}
+];
+NN.nickById = function(id){ for(var i=0;i<NN.NICKS.length;i++) if(NN.NICKS[i].id===id) return NN.NICKS[i]; return null; };
+/* put one on the desk. Without a spot it goes where the camera is looking. */
+NN.addNick = function(id,spot){
+  var d=NN.nickById(id); if(!d||S.byId['nick-'+id]) return null;
+  var it=d.build(); it.x=spot?spot.x:d.x; it.y=spot?spot.y:d.y; it.r=spot?spot.r:d.r;
+  S.add(it); S.dirtyLight=true; return it;
+};
+NN.removeNick = function(id){ var it=S.byId['nick-'+id]; if(it) S.remove(it); };
+
 })();

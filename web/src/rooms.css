@@ -407,3 +407,69 @@ div.prow{cursor:default}
 /* three tabs have to fit a phone-wide sheet */
 .seg{min-width:0}
 .seg button{min-width:0;padding-left:3px;padding-right:3px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ───────────────────────── the library, second edition ───────────────────────── */
+.nameplate{display:flex;align-items:center;justify-content:center;border-radius:3px;background:linear-gradient(180deg,#f6e19a,#cfa94c 55%,#a98532);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(90,60,10,.28)}
+.nameplate span{font:400 12.5px/1 var(--label);letter-spacing:.07em;color:#3b2a08;text-shadow:0 1px 0 rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+.plate em{font-style:normal;opacity:.68;letter-spacing:.02em}
+.plate.own{background:linear-gradient(180deg,#ffe9a0,#e3b441 55%,#b8861e)}
+.bk .rib.gold{background:linear-gradient(90deg,#c99b1c,#ffe27a 50%,#a97a0c)}
+.bk .rib.teal{background:linear-gradient(90deg,#1f7a73,#46c0b4 50%,#16615b)}
+.bk.pick .sp{animation:pickglow 2.8s ease-in-out infinite}
+@keyframes pickglow{0%,100%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 0 rgba(255,220,120,0)}50%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 16px 2px rgba(255,220,120,.75)}}
+.bk.flash .sp{animation:flashbk .6s ease-in-out 3}
+@keyframes flashbk{0%,100%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4)}50%{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 22px 6px rgba(255,236,160,.95)}}
+.bk.blank .sp{color:#4a3a1a;background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(255,255,255,.35) 18%,rgba(255,255,255,0) 44%,rgba(0,0,0,.2) 100%),repeating-linear-gradient(45deg,rgba(120,100,60,.08) 0 1px,transparent 1px 3px),var(--bg);box-shadow:inset 0 0 0 2px rgba(201,165,74,.95),inset 0 0 0 3px rgba(90,70,20,.35)}
+.bk.blank .sp span{text-shadow:0 1px 0 rgba(255,255,255,.55);font-weight:700;font-family:var(--ui)}
+.bk.blank .sp::before,.bk.blank .sp::after{display:none}
+.sign .pickbtn{display:block;margin-top:3px;padding:0;border:0;background:none;font:700 12.5px/1.2 var(--ui);color:#7a2a24;cursor:pointer;text-align:left}
+.sign .pickbtn u{text-decoration-color:rgba(122,42,36,.45);text-underline-offset:2px}
+
+/* the cupboard at the bottom: debates and politics */
+.cupbody{background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.06) 14%),var(--wood-h)}
+.cupin{background:linear-gradient(180deg,#0a0603,#1a0f08)}
+.cdoor{transform-style:preserve-3d;transform-origin:0 50%;cursor:pointer;transition:rotate .38s cubic-bezier(.2,.9,.25,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%,rgba(0,0,0,.3)),var(--wood-h);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 7px rgba(255,255,255,.05),inset 0 0 0 8px rgba(0,0,0,.28),inset 0 0 18px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.45)}
+body[data-theme="night"] .cdoor{background:linear-gradient(180deg,rgba(255,235,200,.18),rgba(255,235,200,0) 30%,rgba(0,0,0,.4)),var(--wood-h)}
+.cdoor.ajar{rotate:0 1 0 -34deg}
+.cdoor.jig{animation:jig .7s ease-in-out}
+@keyframes jig{0%,100%{rotate:0 1 0 0deg}25%{rotate:0 1 0 -9deg}55%{rotate:0 1 0 -3deg}80%{rotate:0 1 0 -6deg}}
+.cdoor.glow{animation:doorglow 1.1s ease-in-out infinite}
+@keyframes doorglow{0%,100%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 0 0 rgba(255,220,130,0)}50%{box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),0 0 24px 6px rgba(255,220,130,.9)}}
+.cdoor:focus-visible{outline-offset:-4px}
+.cplate{position:absolute;left:50%;top:16%;width:80%;transform:translateX(-50%);padding:7px 4px 6px;border-radius:2px;text-align:center;background:linear-gradient(180deg,#f6e19a,#cfa94c 55%,#a98532);box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.4);color:#3b2a08}
+.cplate b{display:block;font:400 12.5px/1 var(--label);letter-spacing:.06em}
+.cplate i{display:block;font:italic 500 10.5px/1.2 var(--ui);margin-top:2px}
+
+/* the cat and the jar */
+.dec.cat .cbody{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.025,1.05)}}
+.dec.cat.purr .cbody{animation:purr .09s linear 14}
+@keyframes purr{50%{transform:translateY(-1.1px)}}
+.dec.cat .catl{cursor:pointer}
+.dec.jar{cursor:pointer}
+.dec.jar.shake{animation:jarshake .6s ease-in-out}
+@keyframes jarshake{0%,100%{rotate:0 0 1 0deg}20%{rotate:0 0 1 -7deg}45%{rotate:0 0 1 6deg}70%{rotate:0 0 1 -4deg}}
+.jarlabel{background:#f6efd9;border-radius:1px;text-align:center;padding-top:3px;color:#5a2a1a;box-shadow:0 0 0 .5px rgba(0,0,0,.3)}
+.jarlabel b{display:block;font:700 7px/1 var(--ui);letter-spacing:.04em}
+.jarlabel i{display:block;font:italic 700 8.5px/1.2 var(--ui)}
+@media (prefers-reduced-motion:reduce){.bk.pick .sp,.dec.cat .cbody,.cdoor.glow{animation:none}.bk.pick .sp{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.4),0 0 12px 2px rgba(255,220,120,.6)}}
+
+/* flat Views list, make a book */
+.spine.blank{color:#4a3a1a;box-shadow:inset 0 0 0 2px rgba(201,165,74,.95)}
+.spine.blank span{text-shadow:none}
+.rrow.hit{box-shadow:0 0 0 2px #e0a02a}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:38px;height:38px;border-radius:50%;border:0;background:var(--sw);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.swatch[aria-checked="true"]{box-shadow:0 0 0 3px #fff,0 0 0 5px #1b2332}
+.invchips{display:flex;flex-wrap:wrap;gap:8px}
+.invchip{appearance:none;border:0;border-radius:99px;padding:9px 14px;font:600 14px/1 var(--ui);background:rgba(27,35,50,.1);color:var(--ink);cursor:pointer}
+.invchip[aria-pressed="true"]{background:#e58e2b;color:#2a1a08}
+.pfield{width:100%;font:500 16px/1.3 var(--ui);padding:13px 14px;border:0;border-radius:13px;color:var(--sink);background:var(--scard);box-shadow:0 0 0 1px var(--sline);margin-top:8px}
+.pfield:focus{outline:none;box-shadow:0 0 0 2px var(--sacc)}
+
+/* a button that stays at the bottom of a sheet */
+.sh-foot{display:flex;padding:10px 12px calc(var(--safe-b,0px) + 12px) 56px;border-top:1px dashed rgba(27,35,50,.25)}
+@media (max-width:520px){.sh-foot{padding-left:40px}}
+.sh-foot .sh-btn{flex:1;padding:14px 12px 13px;font-size:13px}

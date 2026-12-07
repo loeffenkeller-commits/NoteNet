@@ -83,7 +83,7 @@ NN.rooms.builders.chat=function(){
       rooms.forEach(function(rm,i){
         var rr2=Math.floor(i/cols), cc=i%cols, x0=P+cc*(cw+DT), y0=GH+rr2*(rh+BT);
         var ew=Math.round(cw-18), eh=Math.round(Math.min(rh-8,ew*1.3)), ex=x0+(cw-ew)/2, ey=y0+rh-eh;
-        var col=rm.algo?NN.colorOf(rm.algo).css:(rm.adult?'hsl(350 58% 30%)':'hsl(214 22% 38%)');
+        var col=rm.algo?NN.colorOf(rm.algo).css:(rm.mine?'hsl('+rm.hue+' 52% 34%)':(rm.adult?'hsl(350 58% 30%)':'hsl(214 22% 38%)'));
         // an older letter tucked in behind, for depth
         if(rnd(i+2)>.35) plane(g,'env ghost',{x:ex+(rnd(i)-.5)*8,y:ey+5,z:-Dd+22,w:ew,h:eh-5,rot:'rotateZ('+((rnd(i+9)-.5)*8).toFixed(1)+'deg)',css:'transform-origin:50% 100%'});
         var e=plane(g,'env'+(rm.online>=50?' air':''),{x:ex,y:ey,z:-26,w:ew,h:eh,rot:'rotateZ('+((rnd(i+4)-.5)*5).toFixed(1)+'deg)',css:'transform-origin:50% 100%;--c:'+col,
@@ -169,6 +169,10 @@ NN.rooms.builders.chat=function(){
   r.resize=function(){ var x=r.pan.x,y=r.pan.y; r.build(); r.panTo(x,y); };
   r.resizeIfNeeded=function(){ if(r.stale){ r.stale=false; r.resize(); } };
   r.org={};
+  function key(){ return st.joined.join('|')+'#'+(st.books||[]).map(function(b){return b.id+b.name+b.hue;}).join('|'); }
+  var lastKey=key();
+  r.refreshBooks=function(){ lastKey=key(); r.resize(); };
+  r.enter=function(){ if(key()!==lastKey) r.refreshBooks(); };
   r.build();
   NN.particles(r,{n:36,day:[255,250,236,.5],night:[255,214,150,.8],vy:-.004,vx:.003});
   return r;

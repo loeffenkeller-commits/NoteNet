@@ -37,7 +37,7 @@ var S = NN.scene = {
   focus:{x:6,y:-60}, vel:{x:0,y:0}, shift:36,
   tilt:{rx:15,ry:0}, baseRx:5.5,
   ptr:{rx:0,ry:0}, gyro:{rx:0,ry:0,on:false},
-  zoom:1, push:0, pushTarget:0,
+  zoom:1, zm:1, zmT:1, focusT:null, railW:72, overview:false, push:0, pushTarget:0,
   lamp:{x:70,y:-222,z:278,on:0,switch:true,bx:350,by:-300},
   day:false, sun:{x:-900,y:-760,z:900,on:1}, paused:false,
   items:[], byId:{}, dirtyCam:true, dirtyLight:true,
@@ -81,7 +81,7 @@ S.init = function(){
 S.resize = function(){
   var w=innerWidth,h=innerHeight;
   S.zoom = clamp(Math.min(w,h*.62)/390,.95,1.28);
-  var rl=$('#rail'); S.shift=((rl?rl.offsetWidth:72)/2)/S.zoom;
+  var rl=$('#rail'); S.railW=rl?rl.offsetWidth:72; S.shift=(S.railW/2)/S.zoom;
   var c=$('#motes'); if(c){var dpr=Math.min(2,devicePixelRatio||1); c.width=w*dpr; c.height=h*dpr; c.style.width=w+'px'; c.style.height=h+'px'; S.dpr=dpr;}
   S.items.forEach(S.measure);
   S.dirtyCam=S.dirtyLight=true;
@@ -122,6 +122,22 @@ function place(it){
   it.obj.style.transform='translate3d('+it.x+'px,'+it.y+'px,0) rotate('+it.r+'deg)';
 }
 S.place = place;
+S.remove = function(it){ var i=S.items.indexOf(it); if(i>=0) S.items.splice(i,1); delete S.byId[it.id]; if(it.obj&&it.obj.parentNode) it.obj.parentNode.removeChild(it.obj); };
+S.setH = function(it,h){ it.h=h; it.obj.style.setProperty('--h',h+'px'); it.obj.style.setProperty('--hz',h+'px'); };
+/* zoom out to see the whole desk, and back. The camera eases there; the focus is where the notes are. */
+S.setOverview = function(on){
+  on=!!on; if(on===S.overview) return; S.overview=on;
+  if(on){
+    S.prevFocus={x:S.focus.x,y:S.focus.y};
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    S.items.forEach(function(it){ if(it.type==='lamp'||it.type==='heart') return;
+      var hw=(it.w||120)/2+50, hh=(it.hh||100)/2+50; x0=Math.min(x0,it.x-hw); x1=Math.max(x1,it.x+hw); y0=Math.min(y0,it.y-hh); y1=Math.max(y1,it.y+hh); });
+    if(x0>x1){x0=-500;x1=500;y0=-400;y1=400;}
+    var vw=innerWidth-S.railW, vh=innerHeight, fit=Math.min(vw/((x1-x0)*S.zoom),vh/((y1-y0)*S.zoom));
+    S.zmT=clamp(fit*.96,.16,.7); S.focusT={x:(x0+x1)/2,y:(y0+y1)/2};
+  } else { S.zmT=1; S.focusT=S.prevFocus||null; }
+  S.dirtyCam=true;
+};
 
 /* the light model */
 var R2=470*470;
@@ -168,7 +184,7 @@ S.setDay = function(d){ d=!!d; if(S.day===d) return; S.day=d; S.dirtyLight=true;
 
 /* ───────── camera ───────── */
 S.applyCamera = function(){
-  var t=S.tilt, z=S.zoom;
+  var t=S.tilt, z=S.zoom*S.zm, sh=(S.railW/2)/z; S.shift=sh;
   S.camera.style.transform='translate3d(0,0,'+S.push.toFixed(1)+'px) rotateX('+t.rx.toFixed(2)+'deg) rotateY('+t.ry.toFixed(2)+'deg) scale3d('+z+','+z+','+z+')';
   S.world.style.transform='translate3d('+(-S.focus.x+S.shift).toFixed(1)+'px,'+(-S.focus.y).toFixed(1)+'px,0)';
   S.dirtyCam=false;
@@ -233,6 +249,10 @@ function tick(now){
   if(!S.dragging && (Math.abs(S.vel.x)>2||Math.abs(S.vel.y)>2)){
     S.focus.x+=S.vel.x*dt; S.focus.y+=S.vel.y*dt; var f=Math.pow(.0009,dt); S.vel.x*=f; S.vel.y*=f; S.clampFocus(); S.dirtyCam=true;
   }
+  if(Math.abs(S.zmT-S.zm)>.002){ S.zm+=(S.zmT-S.zm)*(1-Math.exp(-dt*6)); S.dirtyCam=true; } else if(S.zm!==S.zmT){ S.zm=S.zmT; S.dirtyCam=true; }
+  if(S.focusT){ var fx=S.focusT.x-S.focus.x, fy=S.focusT.y-S.focus.y;
+    if(Math.abs(fx)+Math.abs(fy)<1){ S.focus.x=S.focusT.x; S.focus.y=S.focusT.y; S.focusT=null; } else { var kf=1-Math.exp(-dt*6); S.focus.x+=fx*kf; S.focus.y+=fy*kf; }
+    S.dirtyCam=true; }
   // tilt: pointer or gyro, plus a very small idle drift so depth is visible without input
   var sway=NN.reduced?0:Math.sin(now/3400)*.55, swayY=NN.reduced?0:Math.sin(now/4700+1.3)*.8;
   var amp=S.pushTarget<0?.45:1;
@@ -254,13 +274,13 @@ function tick(now){
 
 /* ───────── input: pan, hold-to-pick-up, tilt ───────── */
 var g=null;
-function worldDelta(d){return d/S.zoom;}
+function worldDelta(d){return d/(S.zoom*S.zm);}
 function onDown(e){
   if(e.button>0||!S.mode.desk) return;
   var ob=e.target.closest&&e.target.closest('.obj'), it=ob?S.byId[ob.dataset.id]:null;
   g={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,t0:performance.now(),item:it,target:e.target,mode:'wait',moved:0,hist:[]};
   S.stage.setPointerCapture&&S.stage.setPointerCapture(e.pointerId);
-  S.vel.x=S.vel.y=0;
+  S.vel.x=S.vel.y=0; S.focusT=null;
   if(it && it.type==='lamp'){
     var onHead=e.target.closest('.lamp-head');
     if(onHead && S.mode.custom){ g.mode='drag'; g.item=it; S.stage.classList.add('panning'); }
@@ -321,7 +341,7 @@ S.start = function(){
   st.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse'&&!g){S.ptr.rx=S.ptr.ry=0;} });
   st.addEventListener('wheel',function(e){ if(!S.mode.desk) return; e.preventDefault();
     var dx=e.shiftKey?e.deltaY:e.deltaX, dy=e.shiftKey?0:e.deltaY;
-    S.focus.x+=dx/S.zoom; S.focus.y+=dy/S.zoom; S.clampFocus(); S.dirtyCam=true; },{passive:false});
+    S.focusT=null; S.focus.x+=dx/(S.zoom*S.zm); S.focus.y+=dy/(S.zoom*S.zm); S.clampFocus(); S.dirtyCam=true; },{passive:false});
   addEventListener('keydown',function(e){
     if(!S.mode.desk||document.body.classList.contains('sheets-open')) return;
     var t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;

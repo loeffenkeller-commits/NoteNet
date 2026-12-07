@@ -4,7 +4,7 @@
 var NN=window.NN, S=NN.scene;
 
 NN.saveLayout=function(){
-  try{ var o={}; S.items.forEach(function(it){ if(it.type!=='lamp'&&it.type!=='heart') o[it.id]=[Math.round(it.x),Math.round(it.y),Math.round(it.r)]; });
+  try{ var o={}; S.items.forEach(function(it){ if(it.type!=='lamp'&&it.type!=='heart') o[it.id]=[Math.round(it.x),Math.round(it.y),Math.round(it.r),Math.round(it.h*10)/10]; });
     o.lamp=[Math.round(S.lamp.x),Math.round(S.lamp.y)]; localStorage.setItem('nn.layout',JSON.stringify(o)); }catch(e){}
 };
 function loadLayout(){ try{ return JSON.parse(localStorage.getItem('nn.layout')||'null'); }catch(e){ return null; } }
@@ -21,9 +21,12 @@ function boot(){
     NN.buildClip('clipA',34,-310,24,'#aab6c6'),NN.buildClip('clipB',-250,-14,-40,'#c7a04a'),NN.buildClip('clipC',460,106,70,'#aab6c6')];
   props.forEach(function(p){S.add(p);});
   NN.POSTS.forEach(function(p){ var n=NN.buildNote(p); n.onTap=function(it){ if(NN.openNote) NN.openNote(it.post); }; S.add(n); });
-  if(saved) S.items.forEach(function(it){ var s=saved[it.id]; if(s){ it.x=s[0]; it.y=s[1]; it.r=s[2]; S.place(it);} });
+  /* nick-nacks: the ones you chose, each where it was left (or where it starts) */
+  var nicks=NN.state.nicks||[]; nicks.forEach(function(id){ NN.addNick(id); });
+  if(saved) S.items.forEach(function(it){ var s=saved[it.id]; if(s){ it.x=s[0]; it.y=s[1]; it.r=s[2]; if(s[3]!=null&&it.type==='note') S.setH(it,s[3]); S.place(it);} });
   NN.applyTheme&&NN.applyTheme();
   NN.initUI();
+  NN.initDeskTools();
   if(NN.state.lampOn===false){ S.lamp.switch=false; }
   S.resize(); S.dirtyLight=true; S.dirtyCam=true;
   NN.refreshNotes();
